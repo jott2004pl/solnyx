@@ -1,4 +1,4 @@
-package pl.dzien.app;
+package app.solnyx.sky;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

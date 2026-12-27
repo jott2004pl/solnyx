@@ -52,7 +52,9 @@ export default function MiniMap({ lat, lng, theme, onPickLocation, locationName 
     mapRef.current.setView([lat, lng], mapRef.current.getZoom(), { animate: true });
     markerRef.current.setLatLng([lat, lng]);
     if (locationName) {
-      markerRef.current.bindTooltip(locationName, { direction: 'top', offset: [0, -8] });
+      const tip = document.createElement('span');
+      tip.textContent = locationName;
+      markerRef.current.bindTooltip(tip, { direction: 'top', offset: [0, -8] });
     }
   }, [lat, lng, locationName]);
 
