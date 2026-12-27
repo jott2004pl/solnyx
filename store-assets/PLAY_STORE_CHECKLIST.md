@@ -8,15 +8,14 @@ Ten przewodnik przeprowadzi Cię krok po kroku przez **Testy wewnętrzne** / **T
 - **Ikona Sklepu Play (512×512 PNG, bez przezroczystości):** `store-assets/solnyx-icon-512.png`
 - **Grafika główna (1024×500 PNG):** `store-assets/solnyx-feature-1024x500.png`
 - **10 zrzutów ekranu z telefonu (1080×2340 PNG):** `store-assets/screenshots/` *(Google Play przyjmuje maks. 8 na telefon — wybierz swoje ulubione 8)*
-- **Polityka prywatności (PL + EN):** `docs/privacy-policy.html` *(uzupełnij swój adres e-mail przed publikacją!)*
+- **Polityka prywatności (PL + EN):** `docs/privacy-policy.html` *(gotowa — z adresem `jott2004@gmail.com` i profilem `https://github.com/jott2004pl`)*
 - **Klucz podpisujący (POZA repozytorium Git!):** `C:\Users\jaros\.gemini\antigravity\scratch\solnyx-keys\solnyx-upload.jks`
   > **WAŻNE:** Zrób kopię zapasową folderu `solnyx-keys` w bezpiecznym miejscu (np. menedżer haseł / zaszyfrowany pendrive). Bez tego klucza nie będziesz mógł publikować aktualizacji (chyba że zresetujesz klucz przesyłania przez support Google Play App Signing).
 
 ## 2. Opublikowanie Polityki prywatności (darmowe)
-1. Wrzuć projekt na GitHuba (`solnyx`).
-2. Przed wrzuceniem (lub bezpośrednio na GitHubie) podmień w `docs/privacy-policy.html` placeholder e-maila na swój adres kontaktowy.
-3. W repozytorium wejdź w **Settings → Pages → Build and deployment**: wybierz branch `main` i folder `/docs` → **Save**.
-4. Po 1–2 minutach otrzymasz publiczny adres `https://<twoj-login>.github.io/solnyx/privacy-policy.html`.
+1. Wrzuć projekt na GitHuba (`https://github.com/jott2004pl/solnyx`).
+2. W repozytorium wejdź w **Settings → Pages → Build and deployment**: wybierz branch `main` i folder `/docs` → **Save**.
+3. Po 1–2 minutach otrzymasz publiczny adres: `https://jott2004pl.github.io/solnyx/privacy-policy.html` (przy założeniu nazwy repozytorium `solnyx`).
 
 ## 3. Utworzenie aplikacji w Google Play Console
 1. Zarejestruj konto **Google Play Developer** (jednorazowa opłata \$25 USD + weryfikacja tożsamości).

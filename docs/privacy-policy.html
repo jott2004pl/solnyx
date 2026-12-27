@@ -3,96 +3,319 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Polityka prywatności / Privacy Policy aplikacji Solnyx (app.solnyx.sky)" />
     <title>Solnyx — Polityka prywatności / Privacy Policy</title>
     <style>
       :root {
         --bg: #070c18;
         --card: #111b31;
-        --border: rgba(148, 163, 184, 0.18);
+        --surface: rgba(15, 23, 42, 0.7);
+        --border: rgba(148, 163, 184, 0.2);
         --text: #eef2ff;
         --muted: #94a3b8;
         --accent: #fbbf24;
+        --link: #7dd3fc;
       }
       * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
       body {
         margin: 0;
-        padding: 32px 16px 56px;
-        background: var(--bg);
+        padding: 28px 16px 60px;
+        background: radial-gradient(circle at top, #0f1b38 0%, var(--bg) 52%);
         color: var(--text);
         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        line-height: 1.6;
+        line-height: 1.62;
       }
       main {
-        max-width: 760px;
+        max-width: 780px;
         margin: 0 auto;
         background: var(--card);
         border: 1px solid var(--border);
-        border-radius: 18px;
-        padding: 28px 24px;
+        border-radius: 20px;
+        padding: 32px 26px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
       }
-      h1 { margin: 0 0 6px; font-size: 1.7rem; color: var(--accent); }
-      h2 { margin: 28px 0 10px; font-size: 1.2rem; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
-      h3 { margin: 18px 0 6px; font-size: 1rem; color: #7dd3fc; }
-      p, li { color: var(--text); font-size: 0.95rem; }
-      .meta { color: var(--muted); font-size: 0.85rem; margin-bottom: 18px; }
-      ul { padding-left: 20px; }
-      code { background: rgba(15, 23, 42, 0.7); padding: 2px 6px; border-radius: 6px; font-size: 0.88em; }
+      header {
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 18px;
+        margin-bottom: 20px;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 1.8rem;
+        color: var(--accent);
+        letter-spacing: -0.02em;
+      }
+      h2 {
+        margin: 34px 0 12px;
+        font-size: 1.28rem;
+        color: var(--accent);
+        border-bottom: 1px solid var(--border);
+        padding-bottom: 8px;
+      }
+      h3 {
+        margin: 20px 0 6px;
+        font-size: 1rem;
+        color: var(--link);
+      }
+      p, li {
+        color: var(--text);
+        font-size: 0.95rem;
+      }
+      ul {
+        padding-left: 20px;
+        margin: 8px 0 12px;
+      }
+      li { margin-bottom: 4px; }
+      a {
+        color: var(--link);
+        text-decoration: none;
+        border-bottom: 1px solid rgba(125, 211, 252, 0.35);
+      }
+      a:hover { border-bottom-color: var(--link); }
+      .meta {
+        color: var(--muted);
+        font-size: 0.86rem;
+        margin-bottom: 14px;
+      }
+      .lang-nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+      .lang-nav a {
+        display: inline-block;
+        padding: 6px 14px;
+        border-radius: 999px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-size: 0.86rem;
+        font-weight: 600;
+      }
+      .lang-nav a:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+      .notice {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-left: 3px solid var(--accent);
+        border-radius: 12px;
+        padding: 12px 14px;
+        margin: 14px 0 8px;
+        font-size: 0.9rem;
+        color: var(--text);
+      }
+      code {
+        background: var(--surface);
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-size: 0.87em;
+        border: 1px solid rgba(148, 163, 184, 0.14);
+      }
+      footer {
+        margin-top: 34px;
+        padding-top: 16px;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.82rem;
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      @media (max-width: 520px) {
+        body { padding: 14px 10px 40px; }
+        main { padding: 22px 16px; border-radius: 16px; }
+        h1 { font-size: 1.5rem; }
+      }
     </style>
   </head>
   <body>
     <main>
-      <h1>Solnyx</h1>
-      <div class="meta">Polityka prywatności / Privacy Policy · Ostatnia aktualizacja / Last updated: 2026-12-27 · Pakiet / Package: <code>app.solnyx.sky</code></div>
+      <header>
+        <h1>Solnyx</h1>
+        <div class="meta">
+          Polityka prywatności / Privacy Policy · Ostatnia aktualizacja / Last updated: <strong>2026-12-27</strong> ·
+          Pakiet / Package: <code>app.solnyx.sky</code>
+        </div>
+        <nav class="lang-nav" aria-label="Language selection">
+          <a href="#pl">Polski</a>
+          <a href="#en">English</a>
+        </nav>
+      </header>
 
-      <h2>Polski</h2>
-      <p>Aplikacja mobilna <strong>Solnyx</strong> szanuje prywatność użytkowników. Nie wymaga zakładania konta, nie zawiera reklam, nie stosuje śledzenia ani własnych serwerów gromadzących dane osobowe.</p>
+      <section id="pl" lang="pl">
+        <h2>Polski</h2>
 
-      <h3>1. Lokalizacja (GPS)</h3>
-      <p>Za zgodą użytkownika aplikacja odczytuje bieżące współrzędne geograficzne wyłącznie po to, aby obliczyć godziny wschodów/zachodów Słońca i Księżyca, długość dnia, zmierzchy, zaćmienia oraz pobrać aktualne warunki pogodowe i nazwę miejscowości. Współrzędne nie są sprzedawane ani przechowywane na serwerach autora aplikacji.</p>
+        <h3>1. Administrator / Twórca i zakres aplikacji</h3>
+        <p>
+          Niniejsza polityka prywatności dotyczy aplikacji mobilnej <strong>Solnyx</strong> (identyfikator pakietu:
+          <code>app.solnyx.sky</code>), której twórcą i administratorem kontaktu jest autor dostępny pod profilem
+          <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">github.com/jott2004pl</a>
+          oraz adresem e-mail <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.
+        </p>
+        <div class="notice">
+          <strong>Solnyx</strong> nie wymaga zakładania konta, nie wyświetla reklam, nie stosuje narzędzi analitycznych ani śledzących i nie posiada własnych serwerów gromadzących dane osobowe użytkowników.
+        </div>
 
-      <h3>2. Zewnętrzne źródła danych (HTTPS)</h3>
-      <p>Aby dostarczyć dane astronomiczne, pogodowe i mapę, aplikacja wysyła zaszyfrowane zapytania HTTPS (zawierające wyłącznie współrzędne geograficzne i datę, lub wpisaną nazwę miasta) do następujących usług:</p>
-      <ul>
-        <li><code>api.sunrise-sunset.org</code> — czasy wschodów, zachodów i zmierzchów Słońca,</li>
-        <li><code>aa.usno.navy.mil</code> (USNO) — dane wschodu, zachodu i faz Księżyca,</li>
-        <li><code>api.open-meteo.com</code> i <code>geocoding-api.open-meteo.com</code> — pogoda, strefa czasowa i wyszukiwanie miast,</li>
-        <li><code>api.bigdatacloud.net</code> — zamiana współrzędnych na nazwę miejscowości,</li>
-        <li><code>tile.openstreetmap.org</code> — kafelki interaktywnej mapy.</li>
-      </ul>
+        <h3>2. Lokalizacja (przybliżona i dokładna — GPS)</h3>
+        <p>
+          Za wyraźną zgodą użytkownika aplikacja odczytuje lokalizację urządzenia (przybliżoną lub dokładną) wyłącznie na żądanie i na pierwszym planie — <strong>bez śledzenia lokalizacji w tle</strong>.
+          Współrzędne geograficzne służą wyłącznie do obliczenia godzin wschodów i zachodów Słońca oraz Księżyca, długości dnia, świtów i zmierzchów, zjawisk i zaćmień, a także pobrania aktualnej pogody i nazwy miejscowości.
+          Lokalizacja nie jest sprzedawana, profilowana ani przechowywana na serwerach twórcy aplikacji.
+        </p>
 
-      <h3>3. Dane zapisywane lokalnie na urządzeniu</h3>
-      <p>Wybrany język, motyw (ciemny/jasny), ustawienia powiadomień, ulubione lokalizacje, ostatnia wybrana pozycja oraz tymczasowa pamięć podręczna odpowiedzi API są zapisywane wyłącznie lokalnie w pamięci aplikacji (<code>localStorage</code>). Usunięcie aplikacji lub wyczyszczenie jej danych usuwa wszystkie te informacje.</p>
+        <h3>3. Zewnętrzne usługi danych (HTTPS)</h3>
+        <p>
+          Aby wyświetlać aktualne dane astronomiczne, pogodowe oraz mapę, aplikacja wysyła zaszyfrowane zapytania HTTPS (zawierające wyłącznie współrzędne geograficzne i datę albo wpisaną nazwę miasta) do następujących usług zewnętrznych:
+        </p>
+        <ul>
+          <li><code>api.sunrise-sunset.org</code> — czasy wschodów, zachodów i zmierzchów Słońca,</li>
+          <li><code>aa.usno.navy.mil</code> (USNO) — dane wschodu, zachodu, górowania i faz Księżyca,</li>
+          <li><code>api.open-meteo.com</code> i <code>geocoding-api.open-meteo.com</code> — pogoda, strefa czasowa i wyszukiwanie miast,</li>
+          <li><code>api.bigdatacloud.net</code> — zamiana współrzędnych na nazwę miejscowości,</li>
+          <li><code>tile.openstreetmap.org</code> — kafelki interaktywnej mapy.</li>
+        </ul>
+        <p>
+          Usługi te mogą przetwarzać standardowe dane techniczne połączenia (takie jak adres IP i znacznik czasu żądania) zgodnie z własnymi politykami prywatności i bezpieczeństwa.
+        </p>
 
-      <h3>4. Powiadomienia</h3>
-      <p>Powiadomienia o zjawiskach słonecznych są planowane w całości lokalnie na urządzeniu użytkownika — aplikacja nie używa powiadomień push z zewnętrznych serwerów.</p>
+        <h3>4. Dane przechowywane lokalnie i ich usuwanie (retencja)</h3>
+        <p>
+          Wybrany język, motyw (ciemny/jasny), ustawienia powiadomień, zapisane ulubione lokalizacje, ostatnio wybrana pozycja oraz tymczasowa pamięć podręczna odpowiedzi API są przechowywane <strong>wyłącznie lokalnie na urządzeniu</strong> (<code>localStorage</code>).
+          Aplikacja ma wyłączone automatyczne tworzenie kopii zapasowej w chmurze (<code>android:allowBackup="false"</code>).
+        </p>
+        <p>
+          Możesz usunąć wszystkie dane lokalne w dowolnym momencie, wybierając w systemie Android:
+          <strong>Ustawienia → Aplikacje → Solnyx → Pamięć → Wyczyść dane</strong> lub odinstalowując aplikację.
+        </p>
 
-      <h3>5. Kontakt</h3>
-      <p>W sprawach związanych z prywatnością napisz na adres: <code>[wpisz-swoj-email@example.com]</code>.</p>
+        <h3>5. Powiadomienia lokalne</h3>
+        <p>
+          Powiadomienia o zjawiskach słonecznych (np. wschód, zachód, złota godzina) są planowane w całości lokalnie na urządzeniu użytkownika. Aplikacja nie wykorzystuje zewnętrznych serwerów powiadomień push.
+        </p>
 
-      <h2>English</h2>
-      <p>The <strong>Solnyx</strong> mobile application respects your privacy. It requires no account, displays no ads, performs no analytics or user tracking, and does not operate any backend server that collects personal data.</p>
+        <h3>6. Bezpieczeństwo danych</h3>
+        <p>
+          Cała komunikacja sieciowa aplikacji z zewnętrznymi źródłami danych odbywa się przez szyfrowany protokół <strong>HTTPS (TLS)</strong>. Aplikacja nie zbiera haseł, kontaktów, zdjęć, wiadomości ani identyfikatorów reklamowych.
+        </p>
 
-      <h3>1. Location (GPS)</h3>
-      <p>With your permission, Solnyx reads your device coordinates solely to compute sunrise, sunset, moonrise, moonset, twilights, day length, eclipses, and fetch current weather conditions and place name. Coordinates are never sold or stored on developer-owned servers.</p>
+        <h3>7. Prywatność dzieci</h3>
+        <p>
+          Solnyx jest aplikacją informacyjno-astronomiczną ogólnego przeznaczenia i nie gromadzi świadomie danych osobowych dzieci poniżej 13. roku życia (ani poniżej wieku wymaganego przez lokalne przepisy).
+        </p>
 
-      <h3>2. Third-Party Data Services (HTTPS)</h3>
-      <p>To display astronomical data, weather, and the map, the app sends encrypted HTTPS requests (containing only coordinates and date, or your typed city query) to:</p>
-      <ul>
-        <li><code>api.sunrise-sunset.org</code> — solar times and twilights,</li>
-        <li><code>aa.usno.navy.mil</code> (USNO) — lunar rise/set and phase data,</li>
-        <li><code>api.open-meteo.com</code> &amp; <code>geocoding-api.open-meteo.com</code> — weather, timezone, and city search,</li>
-        <li><code>api.bigdatacloud.net</code> — reverse geocoding to place names,</li>
-        <li><code>tile.openstreetmap.org</code> — interactive map tiles.</li>
-      </ul>
+        <h3>8. Prawa użytkownika (RODO / GDPR)</h3>
+        <p>
+          W związku z tym, że twórca aplikacji nie gromadzi danych osobowych na własnych serwerach, użytkownik zachowuje pełną kontrolę nad swoimi danymi na urządzeniu. Możesz w dowolnym momencie:
+        </p>
+        <ul>
+          <li>cofnąć uprawnienie do lokalizacji lub powiadomień w ustawieniach systemu Android,</li>
+          <li>usunąć wszystkie zapisane miejsca i preferencje poprzez wyczyszczenie danych aplikacji lub jej odinstalowanie,</li>
+          <li>skontaktować się z twórcą w sprawach związanych z prywatnością i prawami wynikającymi z RODO pod adresem <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</li>
+        </ul>
 
-      <h3>3. Local On-Device Storage</h3>
-      <p>Your chosen language, theme (dark/light), notification preferences, favorite locations, last selected location, and API response cache are stored strictly locally on your device (<code>localStorage</code>). Uninstalling the app or clearing app storage removes all of this data.</p>
+        <h3>9. Zmiany polityki prywatności</h3>
+        <p>
+          W przypadku wprowadzenia istotnych zmian w działaniu aplikacji lub przetwarzaniu danych, zaktualizowana wersja niniejszej polityki prywatności zostanie opublikowana na tej stronie wraz z nową datą ostatniej aktualizacji.
+        </p>
 
-      <h3>4. Notifications</h3>
-      <p>Solar event alerts are scheduled entirely locally on your device. No external push notification servers are used.</p>
+        <h3>10. Kontakt</h3>
+        <ul>
+          <li>E-mail: <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a></li>
+          <li>GitHub twórcy: <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">https://github.com/jott2004pl</a></li>
+        </ul>
+      </section>
 
-      <h3>5. Contact</h3>
-      <p>For privacy inquiries, contact: <code>[your-email@example.com]</code>.</p>
+      <section id="en" lang="en">
+        <h2>English</h2>
+
+        <h3>1. Developer / Data Controller and Scope</h3>
+        <p>
+          This Privacy Policy applies to the <strong>Solnyx</strong> mobile application (package ID:
+          <code>app.solnyx.sky</code>), developed by the author at
+          <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">github.com/jott2004pl</a>,
+          contactable via email at <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.
+        </p>
+        <div class="notice">
+          <strong>Solnyx</strong> requires no account, displays no advertisements, uses no analytics or tracking SDKs, and operates no developer-owned servers that collect personal data.
+        </div>
+
+        <h3>2. Location (Approximate and Precise — GPS)</h3>
+        <p>
+          With your explicit permission, Solnyx accesses your device location (approximate or precise) strictly on demand and in the foreground — <strong>never in the background</strong>.
+          Geographic coordinates are used solely to calculate sunrise, sunset, moonrise, moonset, day length, twilights, and eclipses, and to fetch current weather conditions and the place name.
+          Location data is never sold, used for profiling, or stored on developer-owned servers.
+        </p>
+
+        <h3>3. Third-Party Data Services (HTTPS)</h3>
+        <p>
+          To provide astronomical calculations, weather conditions, and the interactive map, the app sends encrypted HTTPS requests (containing only geographic coordinates and date, or your typed city query) to:
+        </p>
+        <ul>
+          <li><code>api.sunrise-sunset.org</code> — solar times and twilights,</li>
+          <li><code>aa.usno.navy.mil</code> (USNO) — lunar rise, set, transit, and phase data,</li>
+          <li><code>api.open-meteo.com</code> &amp; <code>geocoding-api.open-meteo.com</code> — weather, timezone, and city search,</li>
+          <li><code>api.bigdatacloud.net</code> — reverse geocoding to place names,</li>
+          <li><code>tile.openstreetmap.org</code> — interactive map tiles.</li>
+        </ul>
+        <p>
+          Those providers may process standard technical connection logs (such as IP address and request timestamp) in accordance with their own privacy policies.
+        </p>
+
+        <h3>4. Local Storage, Retention, and Data Deletion</h3>
+        <p>
+          Your chosen language, theme (dark/light), notification preferences, favorite locations, last selected position, and temporary API response cache are stored <strong>strictly locally on your device</strong> (<code>localStorage</code>).
+          Cloud auto-backup is disabled (<code>android:allowBackup="false"</code>).
+        </p>
+        <p>
+          You can permanently delete all local data at any time via Android:
+          <strong>Settings → Apps → Solnyx → Storage → Clear data</strong>, or by uninstalling the app.
+        </p>
+
+        <h3>5. Local Notifications</h3>
+        <p>
+          Solar event reminders (e.g., sunrise, sunset, golden hour) are scheduled entirely locally on your device. No external push notification servers are used.
+        </p>
+
+        <h3>6. Data Security</h3>
+        <p>
+          All network communication with third-party data services is encrypted using <strong>HTTPS (TLS)</strong>. Solnyx does not collect passwords, contacts, photos, messages, or advertising IDs.
+        </p>
+
+        <h3>7. Children's Privacy</h3>
+        <p>
+          Solnyx is a general-audience astronomy utility and does not knowingly collect personal information from children under 13 (or the minimum age required by local law).
+        </p>
+
+        <h3>8. Your Privacy Rights (GDPR)</h3>
+        <p>
+          Because the developer does not collect or store personal data on any backend server, you remain in full control of your data on your device. At any time you can:
+        </p>
+        <ul>
+          <li>revoke location or notification permissions in your Android system settings,</li>
+          <li>delete all saved places and preferences by clearing app data or uninstalling Solnyx,</li>
+          <li>contact the developer with any privacy or GDPR question at <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</li>
+        </ul>
+
+        <h3>9. Changes to This Policy</h3>
+        <p>
+          If the app's functionality or data practices change materially, an updated version of this Privacy Policy will be published on this page with an updated effective date.
+        </p>
+
+        <h3>10. Contact</h3>
+        <ul>
+          <li>Email: <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a></li>
+          <li>Developer GitHub: <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">https://github.com/jott2004pl</a></li>
+        </ul>
+      </section>
+
+      <footer>
+        <span>© 2026 Solnyx (<code>app.solnyx.sky</code>)</span>
+        <span><a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">github.com/jott2004pl</a> · <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a></span>
+      </footer>
     </main>
   </body>
 </html>
