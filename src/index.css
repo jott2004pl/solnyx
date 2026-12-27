@@ -265,6 +265,26 @@ body {
   line-height: 1.4;
 }
 
+.app-version-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px 14px;
+  font-size: 0.72rem;
+  color: var(--text-dim);
+}
+
+.app-version-footer a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.app-version-footer a:hover {
+  text-decoration: underline;
+}
+
 .icon-btn {
   width: 36px;
   height: 36px;

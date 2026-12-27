@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
+import pkg from '../package.json';
 import {
   Sun,
   Moon,
@@ -68,6 +69,8 @@ import { SupportLinksList, SupportModal } from './components/SupportSheet';
 import { shouldShowSupportLinks } from './config/support';
 import EclipsesPanel, { LunarEventVisualSvg, SolarEclipseSvg } from './components/EclipsesPanel';
 import { getEventsNearSelectedDate, formatKm } from './services/eclipsesEngine';
+
+const APP_VERSION = pkg.version || '1.0.0';
 
 const DEFAULT_LOCATION = {
   id: 'default-waw',
@@ -979,6 +982,18 @@ function AppContent({ settings, setSettings }) {
               <div>• OpenStreetMap (Leaflet)</div>
               <div>• astronomy-engine</div>
             </div>
+          </div>
+
+          <div className="app-version-footer">
+            <span>Solnyx v{APP_VERSION} · {Capacitor.isNativePlatform() ? 'Android' : 'Web (PWA)'}</span>
+            <span aria-hidden="true">·</span>
+            <a
+              href="https://jott2004pl.github.io/solnyx/privacy-policy.html"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {t('settings.privacyPolicy')}
+            </a>
           </div>
         </>
       )}
