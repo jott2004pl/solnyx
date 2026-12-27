@@ -1,9 +1,10 @@
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import * as SunCalc from 'suncalc';
-import { Compass, Activity, Maximize2, X } from 'lucide-react';
+import { Compass, Activity, Globe, Maximize2, X } from 'lucide-react';
 import { formatTimeInZone, minutesToHHMM, moonPhaseEmoji } from '../utils/formatters';
 import { COMPASS_8, COMPASS_4 } from '../i18n/domainData.js';
 import { useI18n } from '../i18n/index.jsx';
+import WorldSunlightMap, { WorldSunlightControls, WorldSunlightLegend } from './WorldSunlightMap';
 
 function normalizeBearing(deg) {
   return ((deg % 360) + 360) % 360;
@@ -247,10 +248,11 @@ function SkyRadar({ samples, nowSample, isToday, expanded = false, t, lang, loca
   const moonNowPt = isToday && nowSample ? project(nowSample.moonAlt, nowSample.moonAz) : null;
 
   const labelOffset = (pt, text) => {
-    const right = pt.x >= cx;
+    const right = pt.x < cx - maxR * 0.55 ? true : pt.x > cx + maxR * 0.55 ? false : pt.x >= cx;
+    const clampedY = Math.max(24, Math.min(size - 20, pt.y + 3.5));
     return {
       x: pt.x + (right ? 9 : -9),
-      y: pt.y + 3.5,
+      y: clampedY,
       anchor: right ? 'start' : 'end',
       text,
     };
@@ -332,10 +334,34 @@ export default function HorizonSkyView({
   utcOffsetSeconds = 0,
   isToday,
   nowMinutes,
+  theme = 'dark',
+  locationName = '',
 }) {
   const { t, lang, locale } = useI18n();
   const [mode, setMode] = useState('horizon');
   const [zoomed, setZoomed] = useState(false);
+  const [worldMinutes, setWorldMinutes] = useState(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+
+  // Reset world map time scrubber & playback when switching dates
+  useEffect(() => {
+    setWorldMinutes(null);
+    setIsPlaying(false);
+  }, [selectedDate]);
+
+  // Animate Earth's day/night terminator (+10 min per 60ms)
+  useEffect(() => {
+    if (!isPlaying) return undefined;
+    const base = isToday ? nowMinutes : 720;
+    const timer = setInterval(() => {
+      setWorldMinutes((prev) => ((prev == null ? base : prev) + 10) % 1440);
+    }, 60);
+    return () => clearInterval(timer);
+  }, [isPlaying, isToday, nowMinutes]);
+
+  const effectiveWorldMinutes = worldMinutes != null ? worldMinutes : (isToday ? nowMinutes : 720);
+  const isWorldLive = worldMinutes == null && isToday;
+  const worldTimeLabel = minutesToHHMM(effectiveWorldMinutes);
 
   const samples = useMemo(
     () => buildDaySamples(selectedDate, lat, lng, utcOffsetSeconds),
@@ -387,28 +413,41 @@ export default function HorizonSkyView({
 
   return (
     <div>
-      <div className="segmented-toggle">
+      <div className="segmented-toggle three">
         <button
           type="button"
           className={`seg-btn ${mode === 'horizon' ? 'active' : ''}`}
-          onClick={() => setMode('horizon')}
+          onClick={() => { setMode('horizon'); setIsPlaying(false); }}
         >
           <Activity size={13} />
-          {t('sky.horizonTab')}
+          <span>{t('sky.horizonTab')}</span>
         </button>
         <button
           type="button"
           className={`seg-btn ${mode === 'radar' ? 'active' : ''}`}
-          onClick={() => setMode('radar')}
+          onClick={() => { setMode('radar'); setIsPlaying(false); }}
         >
           <Compass size={13} />
-          {t('sky.radarTab')}
+          <span>{t('sky.radarTab')}</span>
+        </button>
+        <button
+          type="button"
+          className={`seg-btn ${mode === 'world' ? 'active' : ''}`}
+          onClick={() => setMode('world')}
+        >
+          <Globe size={13} />
+          <span>{t('sky.worldTab')}</span>
         </button>
       </div>
 
       <div className="sky-chart-frame">
         {mode === 'radar' && isToday && (
           <span className="chart-now-pill">{t('common.now')}: {nowLabel}</span>
+        )}
+        {mode === 'world' && (
+          <span className="chart-now-pill">
+            {isWorldLive ? `${t('common.now')}: ${worldTimeLabel}` : worldTimeLabel}
+          </span>
         )}
         <button
           type="button"
@@ -419,27 +458,61 @@ export default function HorizonSkyView({
         >
           <Maximize2 size={14} />
         </button>
-        {mode === 'horizon' ? (
+        {mode === 'horizon' && (
           <HorizonCrossSection samples={samples} nowSample={nowSample} nowMinutes={nowMinutes} isToday={isToday} t={t} />
-        ) : (
+        )}
+        {mode === 'radar' && (
           <SkyRadar samples={samples} nowSample={nowSample} isToday={isToday} t={t} lang={lang} locale={locale} />
+        )}
+        {mode === 'world' && (
+          <WorldSunlightMap
+            selectedDate={selectedDate}
+            displayMinutes={effectiveWorldMinutes}
+            utcOffsetSeconds={utcOffsetSeconds}
+            lat={lat}
+            lng={lng}
+            locationName={locationName}
+            theme={theme}
+          />
         )}
       </div>
 
-      <div className="legend-grid" style={{ justifyContent: 'center', marginTop: 8 }}>
-        <span className="legend-item">
-          <i className="legend-dot" style={{ background: nowSample.sunAlt >= 0 ? '#fde047' : '#f97316', borderRadius: '50%' }} />
-          {t('common.sun')} ({nowSample.sunAlt >= 0 ? t('common.aboveShort') : t('common.belowShort')})
-        </span>
-        <span className="legend-item">
-          <i className="legend-dot" style={{ background: nowSample.moonAlt >= 0 ? 'var(--chart-moon-dot-above)' : 'var(--chart-moon-dot-below)', borderRadius: '50%' }} />
-          {t('common.moon')} ({nowSample.moonAlt >= 0 ? t('common.aboveShort') : t('common.belowShort')})
-        </span>
-      </div>
+      {mode === 'world' && (
+        <WorldSunlightControls
+          displayMinutes={effectiveWorldMinutes}
+          isLive={isWorldLive}
+          isPlaying={isPlaying}
+          onChangeMinutes={(m) => { setIsPlaying(false); setWorldMinutes(m); }}
+          onTogglePlay={() => setIsPlaying((p) => !p)}
+          onResetNow={() => { setIsPlaying(false); setWorldMinutes(null); }}
+        />
+      )}
 
-      <div className="muted" style={{ fontSize: '0.7rem', marginTop: 6, lineHeight: 1.4 }}>
-        {mode === 'horizon' ? t('sky.hintHorizon') : t('sky.hintRadar')}
-      </div>
+      {mode === 'world' ? (
+        <>
+          <WorldSunlightLegend />
+          <div className="muted" style={{ fontSize: '0.7rem', marginTop: 6, lineHeight: 1.4 }}>
+            {t('sky.hintWorld')}
+          </div>
+        </>
+      ) : (
+        <>
+          <div className="legend-grid" style={{ justifyContent: 'center', marginTop: 8 }}>
+            <span className="legend-item">
+              <i className="legend-dot" style={{ background: nowSample.sunAlt >= 0 ? '#fde047' : '#f97316', borderRadius: '50%' }} />
+              {t('common.sun')} ({nowSample.sunAlt >= 0 ? t('common.aboveShort') : t('common.belowShort')})
+            </span>
+            <span className="legend-item">
+              <i className="legend-dot" style={{ background: nowSample.moonAlt >= 0 ? 'var(--chart-moon-dot-above)' : 'var(--chart-moon-dot-below)', borderRadius: '50%' }} />
+              {t('common.moon')} ({nowSample.moonAlt >= 0 ? t('common.aboveShort') : t('common.belowShort')})
+            </span>
+          </div>
+
+          <div className="muted" style={{ fontSize: '0.7rem', marginTop: 6, lineHeight: 1.4 }}>
+            {mode === 'horizon' ? t('sky.hintHorizon') : t('sky.hintRadar')}
+          </div>
+        </>
+      )}
 
       <div className="arc-times-grid">
         <div className="arc-times-row">
@@ -480,7 +553,11 @@ export default function HorizonSkyView({
           <div className="chart-modal" onClick={(e) => e.stopPropagation()}>
             <div className="card-title" style={{ marginBottom: 10 }}>
               <span className="card-title-left">
-                {mode === 'horizon' ? t('sky.horizonZoomTitle') : t('sky.radarZoomTitle')}
+                {mode === 'horizon'
+                  ? t('sky.horizonZoomTitle')
+                  : mode === 'radar'
+                    ? t('sky.radarZoomTitle')
+                    : t('sky.worldZoomTitle')}
               </span>
               <button type="button" className="icon-btn" style={{ width: 32, height: 32 }} onClick={() => setZoomed(false)}>
                 <X size={16} />
@@ -490,13 +567,45 @@ export default function HorizonSkyView({
               {mode === 'radar' && isToday && (
                 <span className="chart-now-pill">{t('common.now')}: {nowLabel}</span>
               )}
-              {mode === 'horizon' ? (
+              {mode === 'world' && (
+                <span className="chart-now-pill">
+                  {isWorldLive ? `${t('common.now')}: ${worldTimeLabel}` : worldTimeLabel}
+                </span>
+              )}
+              {mode === 'horizon' && (
                 <HorizonCrossSection samples={samples} nowSample={nowSample} nowMinutes={nowMinutes} isToday={isToday} expanded t={t} />
-              ) : (
+              )}
+              {mode === 'radar' && (
                 <SkyRadar samples={samples} nowSample={nowSample} isToday={isToday} expanded t={t} lang={lang} locale={locale} />
               )}
+              {mode === 'world' && (
+                <WorldSunlightMap
+                  selectedDate={selectedDate}
+                  displayMinutes={effectiveWorldMinutes}
+                  utcOffsetSeconds={utcOffsetSeconds}
+                  lat={lat}
+                  lng={lng}
+                  locationName={locationName}
+                  theme={theme}
+                  expanded
+                />
+              )}
             </div>
-            {renderReadouts()}
+            {mode === 'world' ? (
+              <>
+                <WorldSunlightControls
+                  displayMinutes={effectiveWorldMinutes}
+                  isLive={isWorldLive}
+                  isPlaying={isPlaying}
+                  onChangeMinutes={(m) => { setIsPlaying(false); setWorldMinutes(m); }}
+                  onTogglePlay={() => setIsPlaying((p) => !p)}
+                  onResetNow={() => { setIsPlaying(false); setWorldMinutes(null); }}
+                />
+                <WorldSunlightLegend />
+              </>
+            ) : (
+              renderReadouts()
+            )}
           </div>
         </div>
       )}

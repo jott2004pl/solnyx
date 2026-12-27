@@ -448,6 +448,8 @@ function AppContent({ settings, setSettings }) {
               utcOffsetSeconds={weather?.utcOffsetSeconds ?? -new Date().getTimezoneOffset() * 60}
               isToday={isToday}
               nowMinutes={nowMinutes}
+              theme={settings.theme}
+              locationName={location.name}
             />
           </div>
 

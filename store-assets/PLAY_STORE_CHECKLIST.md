@@ -46,4 +46,4 @@ Ten przewodnik przeprowadzi Cię krok po kroku przez **Testy wewnętrzne** / **T
 - Wgraj `store-assets/solnyx-icon-512.png` (ikona 512×512).
 - Wgraj `store-assets/solnyx-feature-1024x500.png` (grafika główna 1024×500).
 - Wgraj od **2 do 8** zrzutów ekranu z folderu `store-assets/screenshots/` (1080×2340 PNG, proporcje 9:19.5 — przygotowano 10 propozycji, żebyś mógł wybrać ulubione 8; Google Play pozwala maksymalnie na **8 zrzutów telefonicznych**).
-  - Polecany zestaw 8: `01-dzis-horyzont.png`, `02-dzis-radar-nieba.png`, `03-dzis-os-czasu-dlugosc-dnia.png`, `04-dzis-dni-przed-i-po.png`, `06-zjawiska-zacmienia-ksiezyca.png`, `07-zjawiska-zacmienia-slonca.png`, `08-mapa-i-ulubione.png`, `09-opcje-wybor-jezyka.png` (dodatkowo masz w zapasie `05-zjawiska-dzisiejsze.png` i `10-zjawiska-ksiezyc-pogoda.png`).
+  - Polecany zestaw 8: `01-dzis-horyzont.png`, `02-dzis-radar-nieba.png`, `03-dzis-os-czasu-dlugosc-dnia.png`, `04-dzis-dni-przed-i-po.png`, `05-dzis-oswietlenie-swiata.png`, `06-zjawiska-zacmienia-ksiezyca.png`, `07-zjawiska-zacmienia-slonca.png`, `08-mapa-i-ulubione.png` (dodatkowo masz w zapasie `09-opcje-wybor-jezyka.png` i `10-zjawiska-ksiezyc-pogoda.png`).
