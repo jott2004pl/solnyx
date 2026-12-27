@@ -988,7 +988,7 @@ function AppContent({ settings, setSettings }) {
             <span>Solnyx v{APP_VERSION} · {Capacitor.isNativePlatform() ? 'Android' : 'Web (PWA)'}</span>
             <span aria-hidden="true">·</span>
             <a
-              href="https://jott2004pl.github.io/solnyx/privacy-policy.html"
+              href={`https://jott2004pl.github.io/solnyx/privacy-policy.html#${lang}`}
               target="_blank"
               rel="noopener noreferrer"
             >

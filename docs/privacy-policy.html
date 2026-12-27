@@ -1,19 +1,20 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Polityka prywatności / Privacy Policy aplikacji Solnyx (app.solnyx.sky)" />
-    <title>Solnyx — Polityka prywatności / Privacy Policy</title>
+    <meta name="description" content="Solnyx Privacy Policy in 10 languages (app.solnyx.sky)" />
+    <title>Solnyx — Privacy Policy (10 languages)</title>
     <style>
       :root {
         --bg: #070c18;
         --card: #111b31;
-        --surface: rgba(15, 23, 42, 0.7);
+        --surface: rgba(15, 23, 42, 0.72);
         --border: rgba(148, 163, 184, 0.2);
         --text: #eef2ff;
         --muted: #94a3b8;
         --accent: #fbbf24;
+        --accent-soft: rgba(251, 191, 36, 0.14);
         --link: #7dd3fc;
       }
       * { box-sizing: border-box; }
@@ -27,18 +28,18 @@
         line-height: 1.62;
       }
       main {
-        max-width: 780px;
+        max-width: 820px;
         margin: 0 auto;
         background: var(--card);
         border: 1px solid var(--border);
         border-radius: 20px;
-        padding: 32px 26px;
+        padding: 30px 24px;
         box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
       }
       header {
         border-bottom: 1px solid var(--border);
         padding-bottom: 18px;
-        margin-bottom: 20px;
+        margin-bottom: 16px;
       }
       h1 {
         margin: 0 0 6px;
@@ -47,20 +48,20 @@
         letter-spacing: -0.02em;
       }
       h2 {
-        margin: 34px 0 12px;
+        margin: 26px 0 12px;
         font-size: 1.28rem;
         color: var(--accent);
         border-bottom: 1px solid var(--border);
         padding-bottom: 8px;
       }
       h3 {
-        margin: 20px 0 6px;
+        margin: 18px 0 6px;
         font-size: 1rem;
         color: var(--link);
       }
       p, li {
         color: var(--text);
-        font-size: 0.95rem;
+        font-size: 0.94rem;
       }
       ul {
         padding-left: 20px;
@@ -75,27 +76,40 @@
       a:hover { border-bottom-color: var(--link); }
       .meta {
         color: var(--muted);
-        font-size: 0.86rem;
+        font-size: 0.85rem;
         margin-bottom: 14px;
       }
       .lang-nav {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(128px, 1fr));
+        gap: 8px;
       }
       .lang-nav a {
-        display: inline-block;
-        padding: 6px 14px;
-        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 7px 10px;
+        border-radius: 10px;
         background: var(--surface);
         border: 1px solid var(--border);
         color: var(--text);
-        font-size: 0.86rem;
+        font-size: 0.82rem;
         font-weight: 600;
+        text-align: center;
+        transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
       }
-      .lang-nav a:hover {
+      .lang-nav a:hover,
+      .lang-nav a.active {
         border-color: var(--accent);
+        background: var(--accent-soft);
         color: var(--accent);
+      }
+      .has-js .lang-section {
+        display: none;
+      }
+      .has-js .lang-section.is-active {
+        display: block;
       }
       .notice {
         background: var(--surface);
@@ -111,11 +125,11 @@
         background: var(--surface);
         padding: 2px 6px;
         border-radius: 6px;
-        font-size: 0.87em;
+        font-size: 0.86em;
         border: 1px solid rgba(148, 163, 184, 0.14);
       }
       footer {
-        margin-top: 34px;
+        margin-top: 32px;
         padding-top: 16px;
         border-top: 1px solid var(--border);
         color: var(--muted);
@@ -127,8 +141,9 @@
       }
       @media (max-width: 520px) {
         body { padding: 14px 10px 40px; }
-        main { padding: 22px 16px; border-radius: 16px; }
+        main { padding: 20px 15px; border-radius: 16px; }
         h1 { font-size: 1.5rem; }
+        .lang-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       }
     </style>
   </head>
@@ -137,178 +152,380 @@
       <header>
         <h1>Solnyx</h1>
         <div class="meta">
-          Polityka prywatności / Privacy Policy · Ostatnia aktualizacja / Last updated: <strong>2026-12-27</strong> ·
-          Pakiet / Package: <code>app.solnyx.sky</code>
+          Privacy Policy / Polityka prywatności · Last updated: <strong>2026-12-27</strong> ·
+          Package: <code>app.solnyx.sky</code>
         </div>
         <nav class="lang-nav" aria-label="Language selection">
-          <a href="#pl">Polski</a>
-          <a href="#en">English</a>
+          <a href="#pl" data-lang="pl">PL · Polski</a>
+          <a href="#en" data-lang="en">EN · English</a>
+          <a href="#de" data-lang="de">DE · Deutsch</a>
+          <a href="#cs" data-lang="cs">CS · Čeština</a>
+          <a href="#sk" data-lang="sk">SK · Slovenčina</a>
+          <a href="#uk" data-lang="uk">UK · Українська</a>
+          <a href="#hu" data-lang="hu">HU · Magyar</a>
+          <a href="#hr" data-lang="hr">HR · Hrvatski</a>
+          <a href="#sl" data-lang="sl">SL · Slovenščina</a>
+          <a href="#sr" data-lang="sr">SR · Srpski</a>
         </nav>
       </header>
 
-      <section id="pl" lang="pl">
-        <h2>Polski</h2>
-
+      <!-- POLSKI -->
+      <section id="pl" lang="pl" class="lang-section">
+        <h2>Polski — Polityka prywatności</h2>
         <h3>1. Administrator / Twórca i zakres aplikacji</h3>
-        <p>
-          Niniejsza polityka prywatności dotyczy aplikacji mobilnej <strong>Solnyx</strong> (identyfikator pakietu:
-          <code>app.solnyx.sky</code>), której twórcą i administratorem kontaktu jest autor dostępny pod profilem
-          <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">github.com/jott2004pl</a>
-          oraz adresem e-mail <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.
-        </p>
-        <div class="notice">
-          <strong>Solnyx</strong> nie wymaga zakładania konta, nie wyświetla reklam, nie stosuje narzędzi analitycznych ani śledzących i nie posiada własnych serwerów gromadzących dane osobowe użytkowników.
-        </div>
-
+        <p>Niniejsza polityka prywatności dotyczy aplikacji <strong>Solnyx</strong> (pakiet: <code>app.solnyx.sky</code>, Android oraz iPhone/Web PWA), której twórcą i kontaktem jest <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">github.com/jott2004pl</a> · <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</p>
+        <div class="notice"><strong>Solnyx</strong> nie wymaga konta, nie wyświetla reklam, nie stosuje analityki ani śledzenia i nie posiada własnych serwerów gromadzących dane osobowe.</div>
         <h3>2. Lokalizacja (przybliżona i dokładna — GPS)</h3>
-        <p>
-          Za wyraźną zgodą użytkownika aplikacja odczytuje lokalizację urządzenia (przybliżoną lub dokładną) wyłącznie na żądanie i na pierwszym planie — <strong>bez śledzenia lokalizacji w tle</strong>.
-          Współrzędne geograficzne służą wyłącznie do obliczenia godzin wschodów i zachodów Słońca oraz Księżyca, długości dnia, świtów i zmierzchów, zjawisk i zaćmień, a także pobrania aktualnej pogody i nazwy miejscowości.
-          Lokalizacja nie jest sprzedawana, profilowana ani przechowywana na serwerach twórcy aplikacji.
-        </p>
-
+        <p>Za zgodą użytkownika aplikacja odczytuje lokalizację wyłącznie na żądanie i na pierwszym planie — <strong>bez śledzenia w tle</strong>. Współrzędne służą wyłącznie do obliczenia wschodów/zachodów Słońca i Księżyca, długości dnia, zmierzchów, zaćmień, pogody i nazwy miejscowości.</p>
         <h3>3. Zewnętrzne usługi danych (HTTPS)</h3>
-        <p>
-          Aby wyświetlać aktualne dane astronomiczne, pogodowe oraz mapę, aplikacja wysyła zaszyfrowane zapytania HTTPS (zawierające wyłącznie współrzędne geograficzne i datę albo wpisaną nazwę miasta) do następujących usług zewnętrznych:
-        </p>
         <ul>
           <li><code>api.sunrise-sunset.org</code> — czasy wschodów, zachodów i zmierzchów Słońca,</li>
-          <li><code>aa.usno.navy.mil</code> (USNO) — dane wschodu, zachodu, górowania i faz Księżyca,</li>
-          <li><code>api.open-meteo.com</code> i <code>geocoding-api.open-meteo.com</code> — pogoda, strefa czasowa i wyszukiwanie miast,</li>
-          <li><code>api.bigdatacloud.net</code> — zamiana współrzędnych na nazwę miejscowości,</li>
+          <li><code>aa.usno.navy.mil</code> (USNO) — dane wschodu, zachodu i faz Księżyca,</li>
+          <li><code>api.open-meteo.com</code> &amp; <code>geocoding-api.open-meteo.com</code> — pogoda, strefa czasowa i wyszukiwanie miast,</li>
+          <li><code>api.bigdatacloud.net</code> — zamiana współrzędnych na nazwę miejscowości/państwa,</li>
           <li><code>tile.openstreetmap.org</code> — kafelki interaktywnej mapy.</li>
         </ul>
-        <p>
-          Usługi te mogą przetwarzać standardowe dane techniczne połączenia (takie jak adres IP i znacznik czasu żądania) zgodnie z własnymi politykami prywatności i bezpieczeństwa.
-        </p>
-
-        <h3>4. Dane przechowywane lokalnie i ich usuwanie (retencja)</h3>
-        <p>
-          Wybrany język, motyw (ciemny/jasny), ustawienia powiadomień, zapisane ulubione lokalizacje, ostatnio wybrana pozycja oraz tymczasowa pamięć podręczna odpowiedzi API są przechowywane <strong>wyłącznie lokalnie na urządzeniu</strong> (<code>localStorage</code>).
-          Aplikacja ma wyłączone automatyczne tworzenie kopii zapasowej w chmurze (<code>android:allowBackup="false"</code>).
-        </p>
-        <p>
-          Możesz usunąć wszystkie dane lokalne w dowolnym momencie, wybierając w systemie Android:
-          <strong>Ustawienia → Aplikacje → Solnyx → Pamięć → Wyczyść dane</strong> lub odinstalowując aplikację.
-        </p>
-
+        <p>Dostawcy mogą przetwarzać standardowe dane techniczne połączenia (adres IP, czas żądania) zgodnie z własnymi politykami prywatności.</p>
+        <h3>4. Dane lokalne i ich usuwanie</h3>
+        <p>Język, motyw, powiadomienia, ulubione lokalizacje, ostatnia pozycja i pamięć podręczna API zapisywane są <strong>wyłącznie lokalnie na urządzeniu</strong> (<code>localStorage</code>). Kopia w chmurze Androida jest wyłączona (<code>android:allowBackup="false"</code>). Dane usuniesz poprzez wyczyszczenie danych aplikacji lub jej odinstalowanie.</p>
         <h3>5. Powiadomienia lokalne</h3>
-        <p>
-          Powiadomienia o zjawiskach słonecznych (np. wschód, zachód, złota godzina) są planowane w całości lokalnie na urządzeniu użytkownika. Aplikacja nie wykorzystuje zewnętrznych serwerów powiadomień push.
-        </p>
-
+        <p>Powiadomienia o zjawiskach słonecznych (Android) planowane są lokalnie na urządzeniu — bez serwerów push.</p>
         <h3>6. Bezpieczeństwo danych</h3>
-        <p>
-          Cała komunikacja sieciowa aplikacji z zewnętrznymi źródłami danych odbywa się przez szyfrowany protokół <strong>HTTPS (TLS)</strong>. Aplikacja nie zbiera haseł, kontaktów, zdjęć, wiadomości ani identyfikatorów reklamowych.
-        </p>
-
+        <p>Cała komunikacja sieciowa odbywa się przez szyfrowane <strong>HTTPS (TLS)</strong>. Aplikacja nie zbiera haseł, kontaktów, zdjęć ani identyfikatorów reklamowych.</p>
         <h3>7. Prywatność dzieci</h3>
-        <p>
-          Solnyx jest aplikacją informacyjno-astronomiczną ogólnego przeznaczenia i nie gromadzi świadomie danych osobowych dzieci poniżej 13. roku życia (ani poniżej wieku wymaganego przez lokalne przepisy).
-        </p>
-
+        <p>Solnyx jest aplikacją ogólnego przeznaczenia i nie gromadzi świadomie danych osobowych dzieci poniżej 13. roku życia.</p>
         <h3>8. Prawa użytkownika (RODO / GDPR)</h3>
-        <p>
-          W związku z tym, że twórca aplikacji nie gromadzi danych osobowych na własnych serwerach, użytkownik zachowuje pełną kontrolę nad swoimi danymi na urządzeniu. Możesz w dowolnym momencie:
-        </p>
-        <ul>
-          <li>cofnąć uprawnienie do lokalizacji lub powiadomień w ustawieniach systemu Android,</li>
-          <li>usunąć wszystkie zapisane miejsca i preferencje poprzez wyczyszczenie danych aplikacji lub jej odinstalowanie,</li>
-          <li>skontaktować się z twórcą w sprawach związanych z prywatnością i prawami wynikającymi z RODO pod adresem <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</li>
-        </ul>
-
+        <p>Możesz w dowolnym momencie cofnąć uprawnienia w ustawieniach systemu, wyczyścić dane lokalne albo napisać na <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</p>
         <h3>9. Zmiany polityki prywatności</h3>
-        <p>
-          W przypadku wprowadzenia istotnych zmian w działaniu aplikacji lub przetwarzaniu danych, zaktualizowana wersja niniejszej polityki prywatności zostanie opublikowana na tej stronie wraz z nową datą ostatniej aktualizacji.
-        </p>
-
+        <p>Istotne zmiany będą publikowane na tej stronie wraz z nową datą aktualizacji.</p>
         <h3>10. Kontakt</h3>
         <ul>
           <li>E-mail: <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a></li>
-          <li>GitHub twórcy: <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">https://github.com/jott2004pl</a></li>
+          <li>GitHub: <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">https://github.com/jott2004pl</a></li>
         </ul>
       </section>
 
-      <section id="en" lang="en">
-        <h2>English</h2>
-
-        <h3>1. Developer / Data Controller and Scope</h3>
-        <p>
-          This Privacy Policy applies to the <strong>Solnyx</strong> mobile application (package ID:
-          <code>app.solnyx.sky</code>), developed by the author at
-          <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">github.com/jott2004pl</a>,
-          contactable via email at <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.
-        </p>
-        <div class="notice">
-          <strong>Solnyx</strong> requires no account, displays no advertisements, uses no analytics or tracking SDKs, and operates no developer-owned servers that collect personal data.
-        </div>
-
+      <!-- ENGLISH -->
+      <section id="en" lang="en" class="lang-section">
+        <h2>English — Privacy Policy</h2>
+        <h3>1. Developer / Controller and Scope</h3>
+        <p>This Privacy Policy applies to <strong>Solnyx</strong> (package: <code>app.solnyx.sky</code>, Android and iPhone/Web PWA), developed by <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">github.com/jott2004pl</a> · <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</p>
+        <div class="notice"><strong>Solnyx</strong> requires no account, displays no ads, uses no analytics or tracking SDKs, and runs no backend servers that collect personal data.</div>
         <h3>2. Location (Approximate and Precise — GPS)</h3>
-        <p>
-          With your explicit permission, Solnyx accesses your device location (approximate or precise) strictly on demand and in the foreground — <strong>never in the background</strong>.
-          Geographic coordinates are used solely to calculate sunrise, sunset, moonrise, moonset, day length, twilights, and eclipses, and to fetch current weather conditions and the place name.
-          Location data is never sold, used for profiling, or stored on developer-owned servers.
-        </p>
-
+        <p>With your permission, location is accessed strictly on demand in the foreground — <strong>never in the background</strong>. Coordinates are used solely to compute solar/lunar times, day length, twilights, eclipses, weather, and place names.</p>
         <h3>3. Third-Party Data Services (HTTPS)</h3>
-        <p>
-          To provide astronomical calculations, weather conditions, and the interactive map, the app sends encrypted HTTPS requests (containing only geographic coordinates and date, or your typed city query) to:
-        </p>
         <ul>
           <li><code>api.sunrise-sunset.org</code> — solar times and twilights,</li>
-          <li><code>aa.usno.navy.mil</code> (USNO) — lunar rise, set, transit, and phase data,</li>
+          <li><code>aa.usno.navy.mil</code> (USNO) — lunar rise, set, and phase data,</li>
           <li><code>api.open-meteo.com</code> &amp; <code>geocoding-api.open-meteo.com</code> — weather, timezone, and city search,</li>
-          <li><code>api.bigdatacloud.net</code> — reverse geocoding to place names,</li>
+          <li><code>api.bigdatacloud.net</code> — reverse geocoding to place/country names,</li>
           <li><code>tile.openstreetmap.org</code> — interactive map tiles.</li>
         </ul>
-        <p>
-          Those providers may process standard technical connection logs (such as IP address and request timestamp) in accordance with their own privacy policies.
-        </p>
-
-        <h3>4. Local Storage, Retention, and Data Deletion</h3>
-        <p>
-          Your chosen language, theme (dark/light), notification preferences, favorite locations, last selected position, and temporary API response cache are stored <strong>strictly locally on your device</strong> (<code>localStorage</code>).
-          Cloud auto-backup is disabled (<code>android:allowBackup="false"</code>).
-        </p>
-        <p>
-          You can permanently delete all local data at any time via Android:
-          <strong>Settings → Apps → Solnyx → Storage → Clear data</strong>, or by uninstalling the app.
-        </p>
-
+        <p>These services may process standard technical connection logs (IP address, request timestamp) under their own privacy policies.</p>
+        <h3>4. Local Storage and Data Deletion</h3>
+        <p>Language, theme, notification settings, favorites, last location, and API cache are stored <strong>strictly locally on your device</strong> (<code>localStorage</code>). Android cloud backup is disabled (<code>android:allowBackup="false"</code>). Clear app storage or uninstall to remove all data.</p>
         <h3>5. Local Notifications</h3>
-        <p>
-          Solar event reminders (e.g., sunrise, sunset, golden hour) are scheduled entirely locally on your device. No external push notification servers are used.
-        </p>
-
+        <p>Solar event alerts (Android) are scheduled locally on your device without external push servers.</p>
         <h3>6. Data Security</h3>
-        <p>
-          All network communication with third-party data services is encrypted using <strong>HTTPS (TLS)</strong>. Solnyx does not collect passwords, contacts, photos, messages, or advertising IDs.
-        </p>
-
+        <p>All network traffic is encrypted via <strong>HTTPS (TLS)</strong>. Solnyx collects no passwords, contacts, photos, or advertising IDs.</p>
         <h3>7. Children's Privacy</h3>
-        <p>
-          Solnyx is a general-audience astronomy utility and does not knowingly collect personal information from children under 13 (or the minimum age required by local law).
-        </p>
-
+        <p>Solnyx is a general-audience astronomy app and does not knowingly collect personal data from children under 13.</p>
         <h3>8. Your Privacy Rights (GDPR)</h3>
-        <p>
-          Because the developer does not collect or store personal data on any backend server, you remain in full control of your data on your device. At any time you can:
-        </p>
-        <ul>
-          <li>revoke location or notification permissions in your Android system settings,</li>
-          <li>delete all saved places and preferences by clearing app data or uninstalling Solnyx,</li>
-          <li>contact the developer with any privacy or GDPR question at <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</li>
-        </ul>
-
+        <p>You may revoke permissions in system settings, delete local data, or contact <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a> at any time.</p>
         <h3>9. Changes to This Policy</h3>
-        <p>
-          If the app's functionality or data practices change materially, an updated version of this Privacy Policy will be published on this page with an updated effective date.
-        </p>
-
+        <p>Material updates will be posted on this page with a revised update date.</p>
         <h3>10. Contact</h3>
         <ul>
           <li>Email: <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a></li>
-          <li>Developer GitHub: <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">https://github.com/jott2004pl</a></li>
+          <li>GitHub: <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">https://github.com/jott2004pl</a></li>
+        </ul>
+      </section>
+
+      <!-- DEUTSCH -->
+      <section id="de" lang="de" class="lang-section">
+        <h2>Deutsch — Datenschutzerklärung</h2>
+        <h3>1. Verantwortlicher / Entwickler und Geltungsbereich</h3>
+        <p>Diese Datenschutzerklärung gilt für <strong>Solnyx</strong> (Paket: <code>app.solnyx.sky</code>, Android und iPhone/Web-PWA), entwickelt von <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">github.com/jott2004pl</a> · <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</p>
+        <div class="notice"><strong>Solnyx</strong> benötigt kein Konto, zeigt keine Werbung, nutzt keine Analyse- oder Tracking-Tools und betreibt keine eigenen Server zur Speicherung personenbezogener Daten.</div>
+        <h3>2. Standort (ungefähr und genau — GPS)</h3>
+        <p>Mit deiner Erlaubnis wird der Standort nur auf Abruf im Vordergrund gelesen — <strong>niemals im Hintergrund</strong>. Die Koordinaten dienen ausschließlich der Berechnung von Sonnen-/Mondzeiten, Tageslänge, Dämmerung, Finsternissen, Wetter und Ortsnamen.</p>
+        <h3>3. Externe Datendienste (HTTPS)</h3>
+        <ul>
+          <li><code>api.sunrise-sunset.org</code> — Sonnen- und Dämmerungszeiten,</li>
+          <li><code>aa.usno.navy.mil</code> (USNO) — Mondauf-/untergänge und Mondphasen,</li>
+          <li><code>api.open-meteo.com</code> &amp; <code>geocoding-api.open-meteo.com</code> — Wetter, Zeitzone und Ortssuche,</li>
+          <li><code>api.bigdatacloud.net</code> — Umwandlung von Koordinaten in Orts-/Ländernamen,</li>
+          <li><code>tile.openstreetmap.org</code> — interaktive Kartenkacheln.</li>
+        </ul>
+        <p>Diese Dienste können übliche Verbindungsdaten (IP-Adresse, Zeitstempel) gemäß ihren eigenen Datenschutzrichtlinien verarbeiten.</p>
+        <h3>4. Lokale Speicherung und Löschung</h3>
+        <p>Sprache, Design, Benachrichtigungen, Favoriten, letzter Standort und API-Cache werden <strong>ausschließlich lokal auf dem Gerät</strong> gespeichert (<code>localStorage</code>). Cloud-Backup unter Android ist deaktiviert (<code>android:allowBackup="false"</code>). Löschen der App-Daten oder Deinstallation entfernt alle Daten.</p>
+        <h3>5. Lokale Benachrichtigungen</h3>
+        <p>Erinnerungen (Android) werden vollständig lokal auf dem Gerät geplant — ohne externe Push-Server.</p>
+        <h3>6. Datensicherheit</h3>
+        <p>Alle Verbindungen erfolgen verschlüsselt über <strong>HTTPS (TLS)</strong>. Es werden keine Passwörter, Kontakte, Fotos oder Werbe-IDs erfasst.</p>
+        <h3>7. Datenschutz für Kinder</h3>
+        <p>Solnyx ist eine allgemeine Astronomie-App und erfasst wissentlich keine Daten von Kindern unter 13 Jahren.</p>
+        <h3>8. Deine Rechte (DSGVO)</h3>
+        <p>Berechtigungen können jederzeit in den Systemeinstellungen widerrufen werden. Bei Fragen: <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</p>
+        <h3>9. Änderungen</h3>
+        <p>Wesentliche Änderungen werden auf dieser Seite mit neuem Aktualisierungsdatum veröffentlicht.</p>
+        <h3>10. Kontakt</h3>
+        <ul>
+          <li>E-Mail: <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a></li>
+          <li>GitHub: <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">https://github.com/jott2004pl</a></li>
+        </ul>
+      </section>
+
+      <!-- ČEŠTINA -->
+      <section id="cs" lang="cs" class="lang-section">
+        <h2>Čeština — Zásady ochrany osobních údajů</h2>
+        <h3>1. Vývojář / Správce a rozsah</h3>
+        <p>Tyto zásady se vztahují na aplikaci <strong>Solnyx</strong> (balíček: <code>app.solnyx.sky</code>, Android a iPhone/Web PWA), jejímž autorem je <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">github.com/jott2004pl</a> · <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</p>
+        <div class="notice"><strong>Solnyx</strong> nevyžaduje účet, nezobrazuje reklamy, nepoužívá analytiku ani sledování a neprovozuje vlastní servery shromažďující osobní údaje.</div>
+        <h3>2. Poloha (přibližná a přesná — GPS)</h3>
+        <p>S vaším souhlasem aplikace čte polohu pouze na vyžádání na popředí — <strong>bez sledování na pozadí</strong>. Souřadnice slouží jen pro výpočet časů Slunce a Měsíce, délky dne, soumraků, zatmění, počasí a názvu místa.</p>
+        <h3>3. Externí datové služby (HTTPS)</h3>
+        <ul>
+          <li><code>api.sunrise-sunset.org</code> — časy východu, západu a soumraků Slunce,</li>
+          <li><code>aa.usno.navy.mil</code> (USNO) — údaje o Měsíci a fázích,</li>
+          <li><code>api.open-meteo.com</code> &amp; <code>geocoding-api.open-meteo.com</code> — počasí, časové pásmo a hledání měst,</li>
+          <li><code>api.bigdatacloud.net</code> — převod souřadnic na název místa/země,</li>
+          <li><code>tile.openstreetmap.org</code> — mapové dlaždice.</li>
+        </ul>
+        <p>Poskytovatelé mohou zpracovávat běžné technické logy spojení (IP adresa, čas požadavku) podle svých vlastních zásad.</p>
+        <h3>4. Místní uložení a mazání dat</h3>
+        <p>Jazyk, motiv, oznámení, oblíbená místa, poslední poloha a mezipaměť API jsou uloženy <strong>pouze lokálně v zařízení</strong> (<code>localStorage</code>). Cloudová záloha Androidu je vypnuta (<code>android:allowBackup="false"</code>). Vše odstraníte vymazáním dat aplikace nebo jejím odinstalováním.</p>
+        <h3>5. Místní oznámení</h3>
+        <p>Upozornění (Android) se plánují lokálně v zařízení bez externích push serverů.</p>
+        <h3>6. Zabezpečení</h3>
+        <p>Veškerá síťová komunikace probíhá přes šifrované <strong>HTTPS (TLS)</strong>. Aplikace neshromažďuje hesla, kontakty, fotografie ani reklamní ID.</p>
+        <h3>7. Soukromí dětí</h3>
+        <p>Solnyx je obecná astronomická aplikace a vědomě neshromažďuje údaje dětí mladších 13 let.</p>
+        <h3>8. Vaše práva (GDPR)</h3>
+        <p>Oprávnění můžete kdykoli odvolat v nastavení systému nebo nás kontaktovat na <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</p>
+        <h3>9. Změny zásad</h3>
+        <p>Významné změny budou zveřejněny na této stránce s novým datem aktualizace.</p>
+        <h3>10. Kontakt</h3>
+        <ul>
+          <li>E-mail: <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a></li>
+          <li>GitHub: <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">https://github.com/jott2004pl</a></li>
+        </ul>
+      </section>
+
+      <!-- SLOVENČINA -->
+      <section id="sk" lang="sk" class="lang-section">
+        <h2>Slovenčina — Zásady ochrany osobných údajov</h2>
+        <h3>1. Vývojár / Prevádzkovateľ a rozsah</h3>
+        <p>Tieto zásady platia pre aplikáciu <strong>Solnyx</strong> (balík: <code>app.solnyx.sky</code>, Android a iPhone/Web PWA), ktorej autorom je <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">github.com/jott2004pl</a> · <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</p>
+        <div class="notice"><strong>Solnyx</strong> nevyžaduje účet, nezobrazuje reklamy, nepoužíva analytiku ani sledovanie a neprevádzkuje vlastné servery na zber osobných údajov.</div>
+        <h3>2. Poloha (približná a presná — GPS)</h3>
+        <p>S vaším súhlasom aplikácia číta polohu len na požiadanie v popredí — <strong>bez sledovania na pozadí</strong>. Súradnice slúžia výhradne na výpočet časov Slnka a Mesiaca, dĺžky dňa, súmrakov, zatmení, počasia a názvu miesta.</p>
+        <h3>3. Externé dátové služby (HTTPS)</h3>
+        <ul>
+          <li><code>api.sunrise-sunset.org</code> — časy východu, západu a súmrakov Slnka,</li>
+          <li><code>aa.usno.navy.mil</code> (USNO) — údaje o Mesiaci a fázach,</li>
+          <li><code>api.open-meteo.com</code> &amp; <code>geocoding-api.open-meteo.com</code> — počasie, časové pásmo a vyhľadávanie miest,</li>
+          <li><code>api.bigdatacloud.net</code> — prevod súradníc na názov miesta/krajiny,</li>
+          <li><code>tile.openstreetmap.org</code> — mapové dlaždice.</li>
+        </ul>
+        <p>Poskytovatelia môžu spracúvať štandardné technické údaje spojenia (IP adresa, čas požiadavky) podľa vlastných zásad.</p>
+        <h3>4. Lokálne ukladanie a mazanie údajov</h3>
+        <p>Jazyk, motív, oznámenia, obľúbené miesta, posledná poloha a vyrovnávacia pamäť API sú uložené <strong>výhradne lokálne v zariadení</strong> (<code>localStorage</code>). Cloudová záloha Androidu je vypnutá (<code>android:allowBackup="false"</code>). Všetky údaje odstránite vymazaním dát aplikácie alebo odinštalovaním.</p>
+        <h3>5. Lokálne oznámenia</h3>
+        <p>Upozornenia (Android) sa plánujú lokálne v zariadení bez externých push serverov.</p>
+        <h3>6. Bezpečnosť údajov</h3>
+        <p>Všetka sieťová komunikácia je šifrovaná cez <strong>HTTPS (TLS)</strong>. Aplikácia nezbiera heslá, kontakty, fotografie ani reklamné ID.</p>
+        <h3>7. Súkromie detí</h3>
+        <p>Solnyx je všeobecná astronomická aplikácia a vedome nezbiera údaje detí mladších ako 13 rokov.</p>
+        <h3>8. Vaše práva (GDPR)</h3>
+        <p>Oprávnenia môžete kedykoľvek odvolať v nastaveniach systému alebo kontaktovať <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</p>
+        <h3>9. Zmeny zásad</h3>
+        <p>Podstatné zmeny budú zverejnené na tejto stránke s novým dátumom aktualizácie.</p>
+        <h3>10. Kontakt</h3>
+        <ul>
+          <li>E-mail: <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a></li>
+          <li>GitHub: <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">https://github.com/jott2004pl</a></li>
+        </ul>
+      </section>
+
+      <!-- УКРАЇНСЬКА -->
+      <section id="uk" lang="uk" class="lang-section">
+        <h2>Українська — Політика конфіденційності</h2>
+        <h3>1. Розробник і сфера дії</h3>
+        <p>Ця політика конфіденційності стосується застосунку <strong>Solnyx</strong> (пакет: <code>app.solnyx.sky</code>, Android та iPhone/Web PWA), автором якого є <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">github.com/jott2004pl</a> · <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</p>
+        <div class="notice"><strong>Solnyx</strong> не потребує облікового запису, не показує рекламу, не використовує аналітику чи відстеження і не має власних серверів для збору персональних даних.</div>
+        <h3>2. Геолокація (приблизна і точна — GPS)</h3>
+        <p>За вашою згодою застосунок зчитує координати лише на запит і на передньому плані — <strong>без відстеження у фоні</strong>. Дані використовуються виключно для розрахунку часу Сонця і Місяця, тривалості дня, сутінків, затемнень, погоди та назви місцевості.</p>
+        <h3>3. Зовнішні сервіси даних (HTTPS)</h3>
+        <ul>
+          <li><code>api.sunrise-sunset.org</code> — час сходу, заходу та сутінків Сонця,</li>
+          <li><code>aa.usno.navy.mil</code> (USNO) — дані про схід, захід і фази Місяця,</li>
+          <li><code>api.open-meteo.com</code> &amp; <code>geocoding-api.open-meteo.com</code> — погода, часовий пояс і пошук міст,</li>
+          <li><code>api.bigdatacloud.net</code> — перетворення координат у назву міста/країни,</li>
+          <li><code>tile.openstreetmap.org</code> — плитки інтерактивної карти.</li>
+        </ul>
+        <p>Ці сервіси можуть обробляти стандартні технічні журнали (IP-адреса, час запиту) згідно з власними політиками.</p>
+        <h3>4. Локальне зберігання та видалення даних</h3>
+        <p>Мова, тема, налаштування сповіщень, улюблені місця, остання позиція і кеш API зберігаються <strong>лише локально на пристрої</strong> (<code>localStorage</code>). Хмарне резервне копіювання Android вимкнено (<code>android:allowBackup="false"</code>). Видалити дані можна через очищення даних застосунку або його видалення.</p>
+        <h3>5. Локальні сповіщення</h3>
+        <p>Нагадування (Android) плануються локально на пристрої без зовнішніх push-серверів.</p>
+        <h3>6. Безпека даних</h3>
+        <p>Увесь мережевий обмін шифрується через <strong>HTTPS (TLS)</strong>. Застосунок не збирає паролі, контакти, фото або рекламні ідентифікатори.</p>
+        <h3>7. Приватність дітей</h3>
+        <p>Solnyx — астрономічний застосунок загального призначення, який свідомо не збирає дані дітей до 13 років.</p>
+        <h3>8. Ваші права (GDPR)</h3>
+        <p>Ви можете будь-коли відкликати дозволи в налаштуваннях системи або звернутися за адресою <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</p>
+        <h3>9. Зміни до політики</h3>
+        <p>Істотні зміни публікуватимуться на цій сторінці з оновленою датою.</p>
+        <h3>10. Контакти</h3>
+        <ul>
+          <li>E-mail: <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a></li>
+          <li>GitHub: <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">https://github.com/jott2004pl</a></li>
+        </ul>
+      </section>
+
+      <!-- MAGYAR -->
+      <section id="hu" lang="hu" class="lang-section">
+        <h2>Magyar — Adatvédelmi irányelvek</h2>
+        <h3>1. Fejlesztő / Adatkezelő és hatály</h3>
+        <p>Ez az adatvédelmi tájékoztató a <strong>Solnyx</strong> alkalmazásra vonatkozik (csomag: <code>app.solnyx.sky</code>, Android és iPhone/Web PWA). Fejlesztő: <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">github.com/jott2004pl</a> · <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</p>
+        <div class="notice">A <strong>Solnyx</strong> nem igényel fiókot, nem jelenít meg hirdetéseket, nem használ analitikát vagy követést, és nem üzemeltet személyes adatokat gyűjtő saját szervereket.</div>
+        <h3>2. Helyadatok (hozzávetőleges és pontos — GPS)</h3>
+        <p>Engedélyeddel a helyzetet kizárólag kérésre, előtérben olvassa ki — <strong>háttérben történő követés nélkül</strong>. A koordináták kizárólag a Nap/Hold adatok, napfényhossz, szürkület, fogyatkozások, időjárás és helynév kiszámítására szolgálnak.</p>
+        <h3>3. Külső adatszolgáltatások (HTTPS)</h3>
+        <ul>
+          <li><code>api.sunrise-sunset.org</code> — napkelte, napnyugta és szürkület,</li>
+          <li><code>aa.usno.navy.mil</code> (USNO) — holdkelte, holdnyugta és holdfázisok,</li>
+          <li><code>api.open-meteo.com</code> &amp; <code>geocoding-api.open-meteo.com</code> — időjárás, időzóna és városkeresés,</li>
+          <li><code>api.bigdatacloud.net</code> — koordináták átváltása hely-/országnévre,</li>
+          <li><code>tile.openstreetmap.org</code> — interaktív térképcsempék.</li>
+        </ul>
+        <p>A szolgáltatók saját szabályzataik alapján kezelhetnek technikai kapcsolati adatokat (IP-cím, időbélyeg).</p>
+        <h3>4. Helyi tárolás és törlés</h3>
+        <p>A nyelv, téma, értesítések, kedvencek, utolsó hely és API-gyorsítótár <strong>kizárólag helyben az eszközön</strong> tárolódik (<code>localStorage</code>). Az Android felhőmentés ki van kapcsolva (<code>android:allowBackup="false"</code>). Az adatok törlése az alkalmazás adatainak törlésével vagy eltávolítással történik.</p>
+        <h3>5. Helyi értesítések</h3>
+        <p>Az emlékeztetők (Android) külső push szerverek nélkül, helyben ütemeződnek.</p>
+        <h3>6. Adatbiztonság</h3>
+        <p>Minden hálózati kommunikáció titkosított <strong>HTTPS (TLS)</strong> kapcsolaton zajlik. Nem gyűjtünk jelszavakat, névjegyeket, fotókat vagy hirdetési azonosítókat.</p>
+        <h3>7. Gyermekek adatvédelme</h3>
+        <p>A Solnyx általános célú csillagászati alkalmazás, amely tudatosan nem gyűjt 13 év alatti gyermekek adatait.</p>
+        <h3>8. Jogok (GDPR)</h3>
+        <p>Az engedélyeket bármikor visszavonhatod a rendszerbeállításokban, vagy írhatsz a <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a> címre.</p>
+        <h3>9. Változások</h3>
+        <p>A lényeges változásokat ezen az oldalon tesszük közzé új frissítési dátummal.</p>
+        <h3>10. Kapcsolat</h3>
+        <ul>
+          <li>E-mail: <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a></li>
+          <li>GitHub: <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">https://github.com/jott2004pl</a></li>
+        </ul>
+      </section>
+
+      <!-- HRVATSKI -->
+      <section id="hr" lang="hr" class="lang-section">
+        <h2>Hrvatski — Pravila privatnosti</h2>
+        <h3>1. Autor / Voditelj obrade i opseg</h3>
+        <p>Ova pravila privatnosti odnose se na aplikaciju <strong>Solnyx</strong> (paket: <code>app.solnyx.sky</code>, Android i iPhone/Web PWA). Autor: <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">github.com/jott2004pl</a> · <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</p>
+        <div class="notice"><strong>Solnyx</strong> ne zahtijeva račun, ne prikazuje oglase, ne koristi analitiku ni praćenje te nema vlastite poslužitelje za prikupljanje osobnih podataka.</div>
+        <h3>2. Lokacija (približna i precizna — GPS)</h3>
+        <p>Uz vaše dopuštenje aplikacija čita lokaciju isključivo na zahtjev i u prvom planu — <strong>bez praćenja u pozadini</strong>. Koordinate služe isključivo za izračun vremena Sunca i Mjeseca, trajanja dana, sumraka, pomrčina, vremena i naziva mjesta.</p>
+        <h3>3. Vanjski izvori podataka (HTTPS)</h3>
+        <ul>
+          <li><code>api.sunrise-sunset.org</code> — izlazak, zalazak i sumraci Sunca,</li>
+          <li><code>aa.usno.navy.mil</code> (USNO) — podaci o Mjesecu i mjesečevim mijenama,</li>
+          <li><code>api.open-meteo.com</code> &amp; <code>geocoding-api.open-meteo.com</code> — vrijeme, vremenska zona i pretraga gradova,</li>
+          <li><code>api.bigdatacloud.net</code> — pretvaranje koordinata u naziv mjesta/države,</li>
+          <li><code>tile.openstreetmap.org</code> — pločice interaktivne karte.</li>
+        </ul>
+        <p>Ti servisi mogu obrađivati uobičajene tehničke podatke veze (IP adresa, vrijeme zahtjeva) prema vlastitim pravilima privatnosti.</p>
+        <h3>4. Lokalna pohrana i brisanje</h3>
+        <p>Jezik, tema, obavijesti, omiljene lokacije, zadnja pozicija i predmemorija API-ja spremaju se <strong>isključivo lokalno na uređaju</strong> (<code>localStorage</code>). Sigurnosna kopija u oblaku za Android je isključena (<code>android:allowBackup="false"</code>). Sve podatke brišete brisanjem podataka aplikacije ili deinstalacijom.</p>
+        <h3>5. Lokalne obavijesti</h3>
+        <p>Podsjetnici (Android) zakazuju se lokalno na uređaju bez vanjskih push poslužitelja.</p>
+        <h3>6. Sigurnost podataka</h3>
+        <p>Sva mrežna komunikacija šifrirana je putem <strong>HTTPS (TLS)</strong>. Aplikacija ne prikuplja lozinke, kontakte, fotografije ni oglašivačke ID-ove.</p>
+        <h3>7. Privatnost djece</h3>
+        <p>Solnyx je aplikacija opće namjene i svjesno ne prikuplja osobne podatke djece mlađe od 13 godina.</p>
+        <h3>8. Vaša prava (GDPR)</h3>
+        <p>Dozvole možete opozvati u bilo kojem trenutku u postavkama sustava ili pisati na <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</p>
+        <h3>9. Izmjene pravila</h3>
+        <p>Važnije izmjene bit će objavljene na ovoj stranici s novim datumom ažuriranja.</p>
+        <h3>10. Kontakt</h3>
+        <ul>
+          <li>E-mail: <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a></li>
+          <li>GitHub: <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">https://github.com/jott2004pl</a></li>
+        </ul>
+      </section>
+
+      <!-- SLOVENŠČINA -->
+      <section id="sl" lang="sl" class="lang-section">
+        <h2>Slovenščina — Politika zasebnosti</h2>
+        <h3>1. Razvijalec / Upravljavec in obseg</h3>
+        <p>Ta politika zasebnosti velja za aplikacijo <strong>Solnyx</strong> (paket: <code>app.solnyx.sky</code>, Android in iPhone/Web PWA). Avtor: <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">github.com/jott2004pl</a> · <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</p>
+        <div class="notice"><strong>Solnyx</strong> ne zahteva računa, ne prikazuje oglasov, ne uporablja analitike ali sledenja in nima lastnih strežnikov za zbiranje osebnih podatkov.</div>
+        <h3>2. Lokacija (približna in natančna — GPS)</h3>
+        <p>Z vašim dovoljenjem aplikacija bere lokacijo samo na zahtevo in v ospredju — <strong>brez sledenja v ozadju</strong>. Koordinate služijo izključno za izračun časov Sonca in Lune, dolžine dneva, mrakov, mrkov, vremena in imena kraja.</p>
+        <h3>3. Zunanje podatkovne storitve (HTTPS)</h3>
+        <ul>
+          <li><code>api.sunrise-sunset.org</code> — sončni vzhodi, zahodi in mraki,</li>
+          <li><code>aa.usno.navy.mil</code> (USNO) — podatki o Luni in Luninih menah,</li>
+          <li><code>api.open-meteo.com</code> &amp; <code>geocoding-api.open-meteo.com</code> — vreme, časovni pas in iskanje mest,</li>
+          <li><code>api.bigdatacloud.net</code> — pretvorba koordinat v ime kraja/države,</li>
+          <li><code>tile.openstreetmap.org</code> — ploščice interaktivnega zemljevida.</li>
+        </ul>
+        <p>Ponudniki lahko obdelujejo standardne tehnične podatke povezave (IP-naslov, čas zahteve) skladno s svojimi politikami zasebnosti.</p>
+        <h3>4. Lokalna hramba in brisanje</h3>
+        <p>Jezik, tema, obvestila, priljubljene lokacije, zadnji položaj in predpomnilnik API se shranjujejo <strong>izključno lokalno na napravi</strong> (<code>localStorage</code>). Varnostna kopija Android v oblaku je izklopljena (<code>android:allowBackup="false"</code>). Vse podatke izbrišete z brisanjem podatkov aplikacije ali odstranitvijo.</p>
+        <h3>5. Lokalna obvestila</h3>
+        <p>Opomniki (Android) se načrtujejo lokalno na napravi brez zunanjih potisnih strežnikov.</p>
+        <h3>6. Varnost podatkov</h3>
+        <p>Vsa omrežna komunikacija je šifrirana s <strong>HTTPS (TLS)</strong>. Aplikacija ne zbira gesel, stikov, fotografij ali oglaševalskih ID-jev.</p>
+        <h3>7. Zasebnost otrok</h3>
+        <p>Solnyx je splošna astronomska aplikacija in zavestno ne zbira podatkov otrok, mlajših od 13 let.</p>
+        <h3>8. Vaše pravice (GDPR)</h3>
+        <p>Dovoljenja lahko kadarkoli prekličete v nastavitvah sistema ali pišete na <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</p>
+        <h3>9. Spremembe politike</h3>
+        <p>Pomembne spremembe bodo objavljene na tej strani z novim datumom posodobitve.</p>
+        <h3>10. Kontakt</h3>
+        <ul>
+          <li>E-pošta: <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a></li>
+          <li>GitHub: <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">https://github.com/jott2004pl</a></li>
+        </ul>
+      </section>
+
+      <!-- SRPSKI (LATINICA) -->
+      <section id="sr" lang="sr-Latn" class="lang-section">
+        <h2>Srpski (latinica) — Politika privatnosti</h2>
+        <h3>1. Autor / Rukovalac i opseg</h3>
+        <p>Ova politika privatnosti važi za aplikaciju <strong>Solnyx</strong> (paket: <code>app.solnyx.sky</code>, Android i iPhone/Web PWA). Autor: <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">github.com/jott2004pl</a> · <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</p>
+        <div class="notice"><strong>Solnyx</strong> ne zahteva nalog, ne prikazuje oglase, ne koristi analitiku ni praćenje i nema sopstvene servere za prikupljanje ličnih podataka.</div>
+        <h3>2. Lokacija (približna i precizna — GPS)</h3>
+        <p>Uz vašu dozvolu aplikacija čita lokaciju isključivo na zahtev i u prvom planu — <strong>bez praćenja u pozadini</strong>. Koordinate služe samo za proračun vremena Sunca i Meseca, dužine dana, sumraka, pomračenja, vremena i naziva mesta.</p>
+        <h3>3. Spoljni servisi podataka (HTTPS)</h3>
+        <ul>
+          <li><code>api.sunrise-sunset.org</code> — izlazak, zalazak i sumraci Sunca,</li>
+          <li><code>aa.usno.navy.mil</code> (USNO) — podaci o Mesecu i fazama,</li>
+          <li><code>api.open-meteo.com</code> &amp; <code>geocoding-api.open-meteo.com</code> — vreme, vremenska zona i pretraga gradova,</li>
+          <li><code>api.bigdatacloud.net</code> — pretvaranje koordinata u naziv mesta/države,</li>
+          <li><code>tile.openstreetmap.org</code> — pločice interaktivne mape.</li>
+        </ul>
+        <p>Ovi servisi mogu obrađivati standardne tehničke podatke veze (IP adresa, vreme zahteva) prema sopstvenim politikama privatnosti.</p>
+        <h3>4. Lokalno skladištenje i brisanje</h3>
+        <p>Jezik, tema, obaveštenja, omiljena mesta, poslednja pozicija i keš API-ja čuvaju se <strong>isključivo lokalno na uređaju</strong> (<code>localStorage</code>). Android rezervna kopija u oblaku je isključena (<code>android:allowBackup="false"</code>). Sve podatke brišete brisanjem podataka aplikacije ili deinstalacijom.</p>
+        <h3>5. Lokalna obaveštenja</h3>
+        <p>Podsetnici (Android) zakazuju se lokalno na uređaju bez spoljnih push servera.</p>
+        <h3>6. Bezbednost podataka</h3>
+        <p>Sva mrežna komunikacija je šifrovana putem <strong>HTTPS (TLS)</strong>. Aplikacija ne prikuplja lozinke, kontakte, fotografije ni oglašivačke ID-ove.</p>
+        <h3>7. Privatnost dece</h3>
+        <p>Solnyx je aplikacija opšte namene i svesno ne prikuplja podatke dece mlađe od 13 godina.</p>
+        <h3>8. Vaša prava (GDPR)</h3>
+        <p>Dozvole možete opozvati u svakom trenutku u podešavanjima sistema ili pisati na <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a>.</p>
+        <h3>9. Izmene politike</h3>
+        <p>Značajne izmene biće objavljene na ovoj stranici sa novim datumom ažuriranja.</p>
+        <h3>10. Kontakt</h3>
+        <ul>
+          <li>E-mail: <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a></li>
+          <li>GitHub: <a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">https://github.com/jott2004pl</a></li>
         </ul>
       </section>
 
@@ -317,5 +534,53 @@
         <span><a href="https://github.com/jott2004pl" target="_blank" rel="noopener noreferrer">github.com/jott2004pl</a> · <a href="mailto:jott2004@gmail.com">jott2004@gmail.com</a></span>
       </footer>
     </main>
+
+    <script>
+      (function () {
+        var SUPPORTED = ['pl', 'en', 'de', 'cs', 'sk', 'uk', 'hu', 'hr', 'sl', 'sr'];
+        document.documentElement.classList.add('has-js');
+
+        function pickLang() {
+          var hash = (window.location.hash || '').replace('#', '').toLowerCase();
+          if (SUPPORTED.indexOf(hash) !== -1) return hash;
+          var list = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'en'];
+          for (var i = 0; i < list.length; i += 1) {
+            var base = String(list[i] || '').toLowerCase().split(/[-_]/)[0];
+            if (SUPPORTED.indexOf(base) !== -1) return base;
+          }
+          return 'en';
+        }
+
+        function setActive(lang, updateHash) {
+          if (SUPPORTED.indexOf(lang) === -1) lang = 'en';
+          document.documentElement.lang = lang === 'sr' ? 'sr-Latn' : lang;
+          var sections = document.querySelectorAll('.lang-section');
+          for (var i = 0; i < sections.length; i += 1) {
+            sections[i].classList.toggle('is-active', sections[i].id === lang);
+          }
+          var links = document.querySelectorAll('.lang-nav a[data-lang]');
+          for (var j = 0; j < links.length; j += 1) {
+            links[j].classList.toggle('active', links[j].getAttribute('data-lang') === lang);
+          }
+          if (updateHash && window.location.hash !== '#' + lang) {
+            history.replaceState(null, '', '#' + lang);
+          }
+        }
+
+        var links = document.querySelectorAll('.lang-nav a[data-lang]');
+        for (var i = 0; i < links.length; i += 1) {
+          links[i].addEventListener('click', function (e) {
+            e.preventDefault();
+            setActive(this.getAttribute('data-lang'), true);
+          });
+        }
+
+        window.addEventListener('hashchange', function () {
+          setActive(pickLang(), false);
+        });
+
+        setActive(pickLang(), false);
+      })();
+    </script>
   </body>
 </html>
