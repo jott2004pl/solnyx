@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Base midnight navy sky -->
+    <path
+        android:fillColor="#FF070C18"
+        android:pathData="M0,0h108v108h-108z" />
+    <!-- Subtle upper navy radial glow -->
+    <path
+        android:fillColor="#381A366E"
+        android:pathData="M54,4m-46,0a46,46 0,1 0,92 0a46,46 0,1 0,-92 0" />
+    <!-- Faint blue wash -->
+    <path
+        android:fillColor="#1A38BDF8"
+        android:pathData="M48,48m-30,0a30,30 0,1 0,60 0a30,30 0,1 0,-60 0" />
+    <!-- Subtle stars -->
+    <path
+        android:fillColor="#B8E0F2FE"
+        android:pathData="M24,27m-1.1,0a1.1,1.1 0,1 0,2.2 0a1.1,1.1 0,1 0,-2.2 0" />
+    <path
+        android:fillColor="#A0FEF3C7"
+        android:pathData="M82,25m-0.9,0a0.9,0.9 0,1 0,1.8 0a0.9,0.9 0,1 0,-1.8 0" />
+    <path
+        android:fillColor="#70CBD5E1"
+        android:pathData="M85,43m-0.7,0a0.7,0.7 0,1 0,1.4 0a0.7,0.7 0,1 0,-1.4 0" />
+    <!-- 4-point star accent -->
+    <path
+        android:fillColor="#CCE0F2FE"
+        android:pathData="M75,28 L76,31.2 L79.2,32.2 L76,33.2 L75,36.4 L74,33.2 L70.8,32.2 L74,31.2 Z" />
+</vector>

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Solnyx</string>
+    <string name="title_activity_main">Solnyx</string>
+    <string name="package_name">pl.dzien.app</string>
+    <string name="custom_url_scheme">pl.dzien.app</string>
+</resources>

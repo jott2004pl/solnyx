@@ -1,0 +1,505 @@
+import { useState, useMemo } from 'react';
+import * as SunCalc from 'suncalc';
+import { Compass, Activity, Maximize2, X } from 'lucide-react';
+import { formatTimeInZone, minutesToHHMM, moonPhaseEmoji } from '../utils/formatters';
+import { COMPASS_8, COMPASS_4 } from '../i18n/domainData.js';
+import { useI18n } from '../i18n/index.jsx';
+
+function normalizeBearing(deg) {
+  return ((deg % 360) + 360) % 360;
+}
+
+function bearingToLabel(deg, lang) {
+  const labels = COMPASS_8[lang] || COMPASS_8.en;
+  const idx = Math.round(normalizeBearing(deg) / 45) % 8;
+  return labels[idx];
+}
+
+function formatDeg(deg, locale) {
+  const sign = deg > 0 ? '+' : deg < 0 ? '−' : '';
+  const num = Math.abs(deg).toLocaleString(locale, {
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+  return `${sign}${num}°`;
+}
+
+function buildDaySamples(isoDate, lat, lng, utcOffsetSeconds = 0) {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const startUtcMs = Date.UTC(y, m - 1, d, 0, 0, 0) - utcOffsetSeconds * 1000;
+  const samples = [];
+  for (let min = 0; min <= 1440; min += 10) {
+    const dt = new Date(startUtcMs + min * 60000);
+    const sun = SunCalc.getPosition(dt, lat, lng);
+    const moon = SunCalc.getMoonPosition(dt, lat, lng);
+    samples.push({
+      min,
+      sunAlt: sun.altitude,
+      sunAz: normalizeBearing(sun.azimuth),
+      moonAlt: moon.altitude,
+      moonAz: normalizeBearing(moon.azimuth),
+    });
+  }
+  return samples;
+}
+
+function HorizonCrossSection({ samples, nowSample, nowMinutes, isToday, expanded = false, t }) {
+  const width = expanded ? 560 : 340;
+  const height = expanded ? 290 : 202;
+  const padL = 34;
+  const padR = 12;
+  const padT = expanded ? 24 : 22;
+  const padB = 26;
+  const plotW = width - padL - padR;
+  const plotH = height - padT - padB;
+
+  const clipId = expanded ? 'sunAboveClipExp' : 'sunAboveClip';
+  const gradId = expanded ? 'sunFillGradExp' : 'sunFillGrad';
+
+  const allAlts = samples.flatMap((s) => [s.sunAlt, s.moonAlt]);
+  const minData = Math.min(...allAlts, -22);
+  const maxData = Math.max(...allAlts, 22);
+  const altMin = Math.max(-90, Math.floor((minData - 8) / 10) * 10);
+  const altMax = Math.min(90, Math.ceil((maxData + 8) / 10) * 10);
+
+  const xOf = (min) => padL + (min / 1440) * plotW;
+  const yOf = (alt) => {
+    const clamped = Math.max(altMin, Math.min(altMax, alt));
+    return padT + ((altMax - clamped) / Math.max(1, altMax - altMin)) * plotH;
+  };
+
+  const horizonY = yOf(0);
+  const sunPath = samples.map((s, i) => `${i === 0 ? 'M' : 'L'} ${xOf(s.min).toFixed(1)},${yOf(s.sunAlt).toFixed(1)}`).join(' ');
+  const moonPath = samples.map((s, i) => `${i === 0 ? 'M' : 'L'} ${xOf(s.min).toFixed(1)},${yOf(s.moonAlt).toFixed(1)}`).join(' ');
+
+  const guides = [60, 30, 0, -6, -12, -18, -30, -60]
+    .filter((deg) => deg >= altMin && deg <= altMax)
+    .map((deg) => ({
+      deg,
+      label: `${deg}°`,
+      color:
+        deg === 0
+          ? 'rgba(226,232,240,0.65)'
+          : deg === -6
+            ? 'rgba(96,165,250,0.32)'
+            : deg === -12
+              ? 'rgba(59,130,246,0.32)'
+              : deg === -18
+                ? 'rgba(30,58,138,0.5)'
+                : 'rgba(148,163,184,0.16)',
+      dash: deg === 0 ? '' : '2 4',
+    }));
+
+  const nowX = isToday ? xOf(nowMinutes) : null;
+  const nowLabel = minutesToHHMM(nowMinutes);
+
+  return (
+    <svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', height: 'auto', display: 'block' }}>
+      <defs>
+        <clipPath id={clipId}>
+          <rect x={padL} y={padT} width={plotW} height={Math.max(0, horizonY - padT)} />
+        </clipPath>
+        <linearGradient id={gradId} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#fbbf24" stopOpacity="0.34" />
+          <stop offset="100%" stopColor="#f59e0b" stopOpacity="0.04" />
+        </linearGradient>
+      </defs>
+
+      <rect x={padL} y={padT} width={plotW} height={Math.max(0, horizonY - padT)} fill="rgba(56,189,248,0.05)" />
+      <rect x={padL} y={horizonY} width={plotW} height={Math.max(0, padT + plotH - horizonY)} fill="rgba(2,6,23,0.48)" />
+
+      {[0, 6, 12, 18, 24].map((h) => (
+        <line
+          key={`vg-${h}`}
+          x1={xOf(h * 60)}
+          y1={padT}
+          x2={xOf(h * 60)}
+          y2={padT + plotH}
+          stroke="rgba(148,163,184,0.14)"
+          strokeWidth="0.9"
+          strokeDasharray="2 3"
+        />
+      ))}
+
+      <path
+        d={`${sunPath} L ${xOf(1440)},${horizonY} L ${xOf(0)},${horizonY} Z`}
+        fill={`url(#${gradId})`}
+        clipPath={`url(#${clipId})`}
+      />
+
+      {guides.map((g) => {
+        const y = yOf(g.deg);
+        return (
+          <g key={g.deg}>
+            <line
+              x1={padL}
+              y1={y}
+              x2={width - padR}
+              y2={y}
+              stroke={g.color}
+              strokeWidth={g.deg === 0 ? 1.5 : 0.9}
+              strokeDasharray={g.dash || undefined}
+            />
+            <text
+              x={padL - 5}
+              y={y + 3}
+              fill={g.deg === 0 ? '#f8fafc' : '#64748b'}
+              fontSize={expanded ? '10' : '8'}
+              textAnchor="end"
+              fontWeight={g.deg === 0 ? '700' : '400'}
+            >
+              {g.label}
+            </text>
+          </g>
+        );
+      })}
+
+      <text x={width - padR - 4} y={horizonY - 4} fill="rgba(226,232,240,0.72)" fontSize={expanded ? '9.5' : '7.5'} textAnchor="end">
+        {t('sky.horizonLabel')}
+      </text>
+
+      <path d={moonPath} fill="none" stroke="#cbd5e1" strokeWidth={expanded ? '2.2' : '1.8'} strokeDasharray="4 3" opacity="0.9" />
+      <path d={sunPath} fill="none" stroke="#fbbf24" strokeWidth={expanded ? '3' : '2.4'} strokeLinecap="round" />
+
+      {isToday && nowSample && nowX != null && (
+        <g>
+          <line x1={nowX} y1={padT} x2={nowX} y2={padT + plotH} stroke="rgba(255,255,255,0.65)" strokeWidth="1.2" strokeDasharray="3 3" />
+          <text
+            x={Math.max(padL + 28, Math.min(width - padR - (expanded ? 28 : 52), nowX))}
+            y={padT - 7}
+            fill="#f8fafc"
+            fontSize={expanded ? '11' : '9.5'}
+            fontWeight="700"
+            textAnchor="middle"
+          >
+            {t('common.now')}: {nowLabel}
+          </text>
+          <circle cx={nowX} cy={yOf(nowSample.moonAlt)} r={expanded ? '10' : '7.5'} fill="rgba(226,232,240,0.22)" />
+          <circle
+            cx={nowX}
+            cy={yOf(nowSample.moonAlt)}
+            r={expanded ? '5.5' : '4.2'}
+            fill={nowSample.moonAlt >= 0 ? '#f8fafc' : '#64748b'}
+            stroke="#0f172a"
+            strokeWidth="1.3"
+          />
+          <circle cx={nowX} cy={yOf(nowSample.sunAlt)} r={expanded ? '11' : '8.5'} fill="rgba(251,191,36,0.26)" />
+          <circle
+            cx={nowX}
+            cy={yOf(nowSample.sunAlt)}
+            r={expanded ? '6' : '4.8'}
+            fill={nowSample.sunAlt >= 0 ? '#fde047' : '#f97316'}
+            stroke="#0f172a"
+            strokeWidth="1.4"
+          />
+        </g>
+      )}
+
+      {[0, 3, 6, 9, 12, 15, 18, 21, 24]
+        .filter((h) => expanded || h % 6 === 0)
+        .map((h) => (
+          <text key={h} x={xOf(h * 60)} y={height - 7} fill="#64748b" fontSize={expanded ? '10' : '8.5'} textAnchor="middle">
+            {String(h).padStart(2, '0')}:00
+          </text>
+        ))}
+    </svg>
+  );
+}
+
+function SkyRadar({ samples, nowSample, isToday, expanded = false, t, lang, locale }) {
+  const size = expanded ? 340 : 280;
+  const cx = size / 2;
+  const cy = size / 2;
+  const maxR = expanded ? 116 : 94;
+  const belowR = expanded ? 142 : 114;
+  const domeGradId = expanded ? 'skyDomeGradExp' : 'skyDomeGrad';
+  const cardinals = COMPASS_4[lang] || COMPASS_4.en;
+
+  const project = (altDeg, azDeg) => {
+    const r =
+      altDeg >= 0
+        ? ((90 - Math.min(90, altDeg)) / 90) * maxR
+        : maxR + Math.min(1, Math.abs(altDeg) / 70) * (belowR - maxR);
+    const rad = ((azDeg - 90) * Math.PI) / 180;
+    return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad), above: altDeg >= 0 };
+  };
+
+  const buildSegments = (altKey, azKey) => {
+    const segs = [];
+    let current = [];
+    for (const s of samples) {
+      if (s[altKey] >= 0) {
+        const p = project(s[altKey], s[azKey]);
+        current.push(`${p.x.toFixed(1)},${p.y.toFixed(1)}`);
+      } else if (current.length > 0) {
+        if (current.length > 1) segs.push(current.join(' '));
+        current = [];
+      }
+    }
+    if (current.length > 1) segs.push(current.join(' '));
+    return segs;
+  };
+
+  const sunSegs = buildSegments('sunAlt', 'sunAz');
+  const moonSegs = buildSegments('moonAlt', 'moonAz');
+
+  const sunNowPt = isToday && nowSample ? project(nowSample.sunAlt, nowSample.sunAz) : null;
+  const moonNowPt = isToday && nowSample ? project(nowSample.moonAlt, nowSample.moonAz) : null;
+
+  const labelOffset = (pt, text) => {
+    const right = pt.x >= cx;
+    return {
+      x: pt.x + (right ? 9 : -9),
+      y: pt.y + 3.5,
+      anchor: right ? 'start' : 'end',
+      text,
+    };
+  };
+
+  return (
+    <svg viewBox={`0 0 ${size} ${size}`} style={{ width: '100%', maxWidth: expanded ? 360 : 290, margin: '0 auto', display: 'block' }}>
+      <defs>
+        <radialGradient id={domeGradId} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#1e3a8a" stopOpacity="0.45" />
+          <stop offset="70%" stopColor="#0f172a" stopOpacity="0.7" />
+          <stop offset="100%" stopColor="#020617" stopOpacity="0.9" />
+        </radialGradient>
+      </defs>
+
+      <circle cx={cx} cy={cy} r={belowR} fill="rgba(2,6,23,0.45)" stroke="rgba(148,163,184,0.18)" strokeDasharray="3 3" />
+      <circle cx={cx} cy={cy} r={maxR} fill={`url(#${domeGradId})`} stroke="rgba(226,232,240,0.55)" strokeWidth="1.6" />
+      <circle cx={cx} cy={cy} r={(60 / 90) * maxR} fill="none" stroke="rgba(148,163,184,0.22)" strokeDasharray="3 3" />
+      <circle cx={cx} cy={cy} r={(30 / 90) * maxR} fill="none" stroke="rgba(148,163,184,0.22)" strokeDasharray="3 3" />
+
+      <line x1={cx} y1={cy - maxR} x2={cx} y2={cy + maxR} stroke="rgba(148,163,184,0.18)" />
+      <line x1={cx - maxR} y1={cy} x2={cx + maxR} y2={cy} stroke="rgba(148,163,184,0.18)" />
+
+      <circle cx={cx} cy={cy} r="2.5" fill="rgba(226,232,240,0.65)" />
+      <text x={cx + 5} y={cy - 4} fill="rgba(226,232,240,0.65)" fontSize="8">{t('sky.zenithLabel')}</text>
+      <text x={cx + 4} y={cy - (30 / 90) * maxR + 9} fill="#64748b" fontSize="8">60°</text>
+      <text x={cx + 4} y={cy - (60 / 90) * maxR + 9} fill="#64748b" fontSize="8">30°</text>
+
+      <text x={cx} y={14} fill="#e2e8f0" fontSize="11" fontWeight="700" textAnchor="middle">{cardinals.n}</text>
+      <text x={cx} y={size - 6} fill="#fbbf24" fontSize="11" fontWeight="700" textAnchor="middle">{cardinals.s}</text>
+      <text x={size - 6} y={cy + 4} fill="#94a3b8" fontSize="10.5" fontWeight="700" textAnchor="end">{cardinals.e}</text>
+      <text x={6} y={cy + 4} fill="#94a3b8" fontSize="10.5" fontWeight="700" textAnchor="start">{cardinals.w}</text>
+
+      {moonSegs.map((pts, i) => (
+        <polyline key={`m-${i}`} fill="none" stroke="#cbd5e1" strokeWidth="1.9" strokeDasharray="4 3" opacity="0.85" points={pts} />
+      ))}
+      {sunSegs.map((pts, i) => (
+        <polyline key={`s-${i}`} fill="none" stroke="#fbbf24" strokeWidth="2.8" strokeLinecap="round" points={pts} />
+      ))}
+
+      {moonNowPt && (() => {
+        const lbl = labelOffset(moonNowPt, `${t('common.moon')} ${formatDeg(nowSample.moonAlt, locale)}`);
+        return (
+          <g>
+            <line x1={cx} y1={cy} x2={moonNowPt.x} y2={moonNowPt.y} stroke="rgba(226,232,240,0.28)" strokeWidth="1" strokeDasharray="2 3" />
+            <circle cx={moonNowPt.x} cy={moonNowPt.y} r="9" fill={moonNowPt.above ? 'rgba(226,232,240,0.26)' : 'rgba(148,163,184,0.14)'} />
+            <circle cx={moonNowPt.x} cy={moonNowPt.y} r="5" fill={moonNowPt.above ? '#f8fafc' : '#64748b'} stroke="#0f172a" strokeWidth="1.4" />
+            <text x={lbl.x} y={lbl.y} fill="#f1f5f9" fontSize="9" fontWeight="700" textAnchor={lbl.anchor} stroke="#070c18" strokeWidth="2.5" paintOrder="stroke">
+              {lbl.text}
+            </text>
+          </g>
+        );
+      })()}
+
+      {sunNowPt && (() => {
+        const lbl = labelOffset(sunNowPt, `${t('common.sun')} ${formatDeg(nowSample.sunAlt, locale)}`);
+        return (
+          <g>
+            <line x1={cx} y1={cy} x2={sunNowPt.x} y2={sunNowPt.y} stroke="rgba(251,191,36,0.32)" strokeWidth="1" strokeDasharray="2 3" />
+            <circle cx={sunNowPt.x} cy={sunNowPt.y} r="10" fill={sunNowPt.above ? 'rgba(251,191,36,0.28)' : 'rgba(249,115,22,0.18)'} />
+            <circle cx={sunNowPt.x} cy={sunNowPt.y} r="5.5" fill={sunNowPt.above ? '#fde047' : '#f97316'} stroke="#0f172a" strokeWidth="1.4" />
+            <text x={lbl.x} y={lbl.y} fill={sunNowPt.above ? '#fde047' : '#fb923c'} fontSize="9" fontWeight="700" textAnchor={lbl.anchor} stroke="#070c18" strokeWidth="2.5" paintOrder="stroke">
+              {lbl.text}
+            </text>
+          </g>
+        );
+      })()}
+    </svg>
+  );
+}
+
+export default function HorizonSkyView({
+  sunData,
+  moonData,
+  timezone,
+  selectedDate,
+  lat,
+  lng,
+  utcOffsetSeconds = 0,
+  isToday,
+  nowMinutes,
+}) {
+  const { t, lang, locale } = useI18n();
+  const [mode, setMode] = useState('horizon');
+  const [zoomed, setZoomed] = useState(false);
+
+  const samples = useMemo(
+    () => buildDaySamples(selectedDate, lat, lng, utcOffsetSeconds),
+    [selectedDate, lat, lng, utcOffsetSeconds],
+  );
+
+  const nowSample = useMemo(() => {
+    const dt = new Date();
+    const sun = SunCalc.getPosition(dt, lat, lng);
+    const moon = SunCalc.getMoonPosition(dt, lat, lng);
+    return {
+      sunAlt: sun.altitude,
+      sunAz: normalizeBearing(sun.azimuth),
+      moonAlt: moon.altitude,
+      moonAz: normalizeBearing(moon.azimuth),
+    };
+  }, [lat, lng, nowMinutes]);
+
+  const nowLabel = minutesToHHMM(nowMinutes);
+  const fmt = (iso) => formatTimeInZone(iso, timezone, false, locale);
+
+  const renderReadouts = () => (
+    <div className="horizon-readouts">
+      <div className="stat-box readout-box">
+        <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+          <i className="legend-dot" style={{ background: nowSample.sunAlt >= 0 ? '#fde047' : '#f97316', borderRadius: '50%' }} />
+          {t('common.sun')} {isToday ? t('sky.nowSuffix') : ''}
+        </div>
+        <div className="readout-alt sun">{formatDeg(nowSample.sunAlt, locale)}</div>
+        <div className="readout-az">{Math.round(nowSample.sunAz)}° ({bearingToLabel(nowSample.sunAz, lang)})</div>
+        <div className="dim" style={{ fontSize: '0.68rem' }}>
+          {nowSample.sunAlt >= 0 ? t('common.aboveHorizon') : t('common.belowHorizon')}
+        </div>
+      </div>
+
+      <div className="stat-box readout-box">
+        <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+          <i className="legend-dot" style={{ background: nowSample.moonAlt >= 0 ? '#f8fafc' : '#64748b', borderRadius: '50%' }} />
+          {t('common.moon')} {isToday ? t('sky.nowSuffix') : ''}
+        </div>
+        <div className="readout-alt moon">{formatDeg(nowSample.moonAlt, locale)}</div>
+        <div className="readout-az">{Math.round(nowSample.moonAz)}° ({bearingToLabel(nowSample.moonAz, lang)})</div>
+        <div className="dim" style={{ fontSize: '0.68rem' }}>
+          {nowSample.moonAlt >= 0 ? t('common.aboveHorizon') : t('common.belowHorizon')}
+        </div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div>
+      <div className="segmented-toggle">
+        <button
+          type="button"
+          className={`seg-btn ${mode === 'horizon' ? 'active' : ''}`}
+          onClick={() => setMode('horizon')}
+        >
+          <Activity size={13} />
+          {t('sky.horizonTab')}
+        </button>
+        <button
+          type="button"
+          className={`seg-btn ${mode === 'radar' ? 'active' : ''}`}
+          onClick={() => setMode('radar')}
+        >
+          <Compass size={13} />
+          {t('sky.radarTab')}
+        </button>
+      </div>
+
+      <div className="sky-chart-frame">
+        {mode === 'radar' && isToday && (
+          <span className="chart-now-pill">{t('common.now')}: {nowLabel}</span>
+        )}
+        <button
+          type="button"
+          className="chart-zoom-btn"
+          onClick={() => setZoomed(true)}
+          title={t('sky.zoom')}
+          aria-label={t('sky.zoom')}
+        >
+          <Maximize2 size={14} />
+        </button>
+        {mode === 'horizon' ? (
+          <HorizonCrossSection samples={samples} nowSample={nowSample} nowMinutes={nowMinutes} isToday={isToday} t={t} />
+        ) : (
+          <SkyRadar samples={samples} nowSample={nowSample} isToday={isToday} t={t} lang={lang} locale={locale} />
+        )}
+      </div>
+
+      <div className="legend-grid" style={{ justifyContent: 'center', marginTop: 8 }}>
+        <span className="legend-item">
+          <i className="legend-dot" style={{ background: nowSample.sunAlt >= 0 ? '#fde047' : '#f97316', borderRadius: '50%' }} />
+          {t('common.sun')} ({nowSample.sunAlt >= 0 ? t('common.aboveShort') : t('common.belowShort')})
+        </span>
+        <span className="legend-item">
+          <i className="legend-dot" style={{ background: nowSample.moonAlt >= 0 ? '#f8fafc' : '#64748b', borderRadius: '50%' }} />
+          {t('common.moon')} ({nowSample.moonAlt >= 0 ? t('common.aboveShort') : t('common.belowShort')})
+        </span>
+      </div>
+
+      <div className="muted" style={{ fontSize: '0.7rem', marginTop: 6, lineHeight: 1.4 }}>
+        {mode === 'horizon' ? t('sky.hintHorizon') : t('sky.hintRadar')}
+      </div>
+
+      <div className="arc-times-grid">
+        <div className="arc-times-row">
+          <span className="arc-times-name" style={{ color: 'var(--sun-bright)' }}>☀ {t('common.sun')}</span>
+          <span className="arc-times-cell"><small>{t('sky.rise')}</small><span className="arc-times-val">{fmt(sunData?.sunrise)}</span></span>
+          <span className="arc-times-cell"><small>{t('sky.culmination')}</small><span className="arc-times-val">{fmt(sunData?.solarNoon)}</span></span>
+          <span className="arc-times-cell"><small>{t('sky.set')}</small><span className="arc-times-val">{fmt(sunData?.sunset)}</span></span>
+        </div>
+        <div className="arc-times-row">
+          <span className="arc-times-name" style={{ color: 'var(--moon)' }}>☾ {t('common.moon')}</span>
+          <span className="arc-times-cell"><small>{t('sky.rise')}</small><span className="arc-times-val">{moonData?.moonrise || '—'}</span></span>
+          <span className="arc-times-cell"><small>{t('sky.culmination')}</small><span className="arc-times-val">{moonData?.upperTransit || '—'}</span></span>
+          <span className="arc-times-cell"><small>{t('sky.set')}</small><span className="arc-times-val">{moonData?.moonset || '—'}</span></span>
+        </div>
+      </div>
+
+      <div className="hero-stats">
+        <div className="stat-box">
+          <div className="stat-label">{t('sky.sunriseL1')}<br />{t('sky.sunriseL2')}</div>
+          <div className="stat-value sun">{fmt(sunData?.sunrise)}</div>
+        </div>
+        <div className="stat-box">
+          <div className="stat-label">{t('sky.sunsetL1')}<br />{t('sky.sunsetL2')}</div>
+          <div className="stat-value sun">{fmt(sunData?.sunset)}</div>
+        </div>
+        <div className="stat-box">
+          <div className="stat-label">{t('sky.moonPhaseL1')}<br />{t('sky.moonPhaseL2')}</div>
+          <div className="stat-value moon">
+            {moonData ? `${moonPhaseEmoji(moonData.currentPhase)} ${moonData.illumination || ''}` : '—'}
+          </div>
+        </div>
+      </div>
+
+      {renderReadouts()}
+
+      {zoomed && (
+        <div className="chart-modal-backdrop" onClick={() => setZoomed(false)}>
+          <div className="chart-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="card-title" style={{ marginBottom: 10 }}>
+              <span className="card-title-left">
+                {mode === 'horizon' ? t('sky.horizonZoomTitle') : t('sky.radarZoomTitle')}
+              </span>
+              <button type="button" className="icon-btn" style={{ width: 32, height: 32 }} onClick={() => setZoomed(false)}>
+                <X size={16} />
+              </button>
+            </div>
+            <div className="sky-chart-frame">
+              {mode === 'radar' && isToday && (
+                <span className="chart-now-pill">{t('common.now')}: {nowLabel}</span>
+              )}
+              {mode === 'horizon' ? (
+                <HorizonCrossSection samples={samples} nowSample={nowSample} nowMinutes={nowMinutes} isToday={isToday} expanded t={t} />
+              ) : (
+                <SkyRadar samples={samples} nowSample={nowSample} isToday={isToday} expanded t={t} lang={lang} locale={locale} />
+              )}
+            </div>
+            {renderReadouts()}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

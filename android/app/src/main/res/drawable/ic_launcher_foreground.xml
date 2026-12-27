@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Outer golden corona halo -->
+    <path
+        android:fillColor="#26F59E0B"
+        android:pathData="M49,50m-25,0a25,25 0,1 0,50 0a25,25 0,1 0,-50 0" />
+    <path
+        android:fillColor="#3DFBBF24"
+        android:pathData="M49,50m-19,0a19,19 0,1 0,38 0a19,19 0,1 0,-38 0" />
+
+    <!-- Golden Sun disc (layered for crisp warmth on all APIs) -->
+    <path
+        android:fillColor="#FFF59E0B"
+        android:pathData="M49,50m-14.5,0a14.5,14.5 0,1 0,29 0a14.5,14.5 0,1 0,-29 0" />
+    <path
+        android:fillColor="#FFFBBF24"
+        android:pathData="M48,49m-12,0a12,12 0,1 0,24 0a12,12 0,1 0,-24 0" />
+    <path
+        android:fillColor="#FFFEF08A"
+        android:pathData="M45.5,46.5m-7,0a7,7 0,1 0,14 0a7,7 0,1 0,-14 0" />
+
+    <!-- Silver crescent Moon embracing the Sun -->
+    <path
+        android:fillColor="#FFCBD5E1"
+        android:pathData="M56.5,34.5 A15.5,15.5 0 1,1 56.5,65.5 A12.5,15.8 0 0,0 56.5,34.5 Z" />
+    <path
+        android:fillColor="#FFF8FAFC"
+        android:pathData="M58.5,35.6 A14.2,14.2 0 0,1 66.5,58.5 A12.2,14.8 0 0,0 58.5,35.6 Z" />
+
+    <!-- Glowing horizon arc -->
+    <path
+        android:pathData="M24,71 Q54,59 84,71"
+        android:strokeWidth="2.8"
+        android:strokeColor="#FF38BDF8"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M34,67.5 Q54,60 74,67.5"
+        android:strokeWidth="2.8"
+        android:strokeColor="#FFFBBF24"
+        android:strokeLineCap="round" />
+    <!-- Subtle horizon echo -->
+    <path
+        android:pathData="M38,76.5 Q54,71.5 70,76.5"
+        android:strokeWidth="1.2"
+        android:strokeColor="#5594A3B8"
+        android:strokeLineCap="round" />
+</vector>

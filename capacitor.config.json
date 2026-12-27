@@ -1,0 +1,8 @@
+{
+  "appId": "pl.dzien.app",
+  "appName": "Solnyx",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https"
+  }
+}
