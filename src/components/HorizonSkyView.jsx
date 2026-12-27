@@ -44,6 +44,99 @@ function buildDaySamples(isoDate, lat, lng, utcOffsetSeconds = 0) {
   return samples;
 }
 
+function buildMoonRadarPass(isoDate, lat, lng, utcOffsetSeconds, isToday, nowMinutes) {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const startUtcMs = Date.UTC(y, m - 1, d, 0, 0, 0) - utcOffsetSeconds * 1000;
+  const anchorMin = isToday ? nowMinutes : 720;
+  const anchorMs = startUtcMs + anchorMin * 60000;
+  const STEP_MS = 10 * 60000;
+  const MAX_STEPS = Math.ceil((26 * 60) / 10);
+
+  const moonAt = (ms) => {
+    const pos = SunCalc.getMoonPosition(new Date(ms), lat, lng);
+    return { ms, alt: pos.altitude, az: normalizeBearing(pos.azimuth) };
+  };
+
+  const interpHorizon = (a, b) => {
+    const denom = b.alt - a.alt;
+    const t = Math.abs(denom) > 1e-6 ? Math.max(0, Math.min(1, -a.alt / denom)) : 0.5;
+    const dAz = ((b.az - a.az + 540) % 360) - 180;
+    return { alt: 0, az: normalizeBearing(a.az + dAz * t) };
+  };
+
+  let passStartMs = null;
+  const anchor = moonAt(anchorMs);
+
+  if (anchor.alt >= 0) {
+    // Moon is currently above the horizon: walk backwards to find its rise
+    let prev = anchor;
+    for (let i = 1; i <= MAX_STEPS; i += 1) {
+      const cur = moonAt(anchorMs - i * STEP_MS);
+      if (cur.alt < 0) {
+        passStartMs = cur.ms;
+        break;
+      }
+      prev = cur;
+    }
+    if (passStartMs == null) passStartMs = prev.ms;
+  } else {
+    // Moon is below horizon: search forward for the next rise (fallback: backward for last pass)
+    let prev = anchor;
+    for (let i = 1; i <= MAX_STEPS; i += 1) {
+      const cur = moonAt(anchorMs + i * STEP_MS);
+      if (cur.alt >= 0) {
+        passStartMs = prev.ms;
+        break;
+      }
+      prev = cur;
+    }
+    if (passStartMs == null) {
+      let foundAboveMs = null;
+      for (let i = 1; i <= MAX_STEPS; i += 1) {
+        const cur = moonAt(anchorMs - i * STEP_MS);
+        if (cur.alt >= 0) {
+          foundAboveMs = cur.ms;
+          break;
+        }
+      }
+      if (foundAboveMs == null) return [];
+      for (let i = 1; i <= MAX_STEPS; i += 1) {
+        const cur = moonAt(foundAboveMs - i * STEP_MS);
+        if (cur.alt < 0) {
+          passStartMs = cur.ms;
+          break;
+        }
+      }
+      if (passStartMs == null) passStartMs = foundAboveMs;
+    }
+  }
+
+  // Walk forward from passStartMs through the complete above-horizon arc until set
+  const pass = [];
+  let prevPt = moonAt(passStartMs);
+  let entered = prevPt.alt >= 0;
+  if (entered) pass.push({ alt: prevPt.alt, az: prevPt.az });
+
+  for (let i = 1; i <= MAX_STEPS * 2; i += 1) {
+    const curPt = moonAt(passStartMs + i * STEP_MS);
+    if (!entered) {
+      if (curPt.alt >= 0) {
+        pass.push(interpHorizon(prevPt, curPt));
+        pass.push({ alt: curPt.alt, az: curPt.az });
+        entered = true;
+      }
+    } else if (curPt.alt < 0) {
+      pass.push(interpHorizon(prevPt, curPt));
+      break;
+    } else {
+      pass.push({ alt: curPt.alt, az: curPt.az });
+    }
+    prevPt = curPt;
+  }
+
+  return pass;
+}
+
 function HorizonCrossSection({ samples, nowSample, nowMinutes, isToday, expanded = false, t }) {
   const width = expanded ? 560 : 340;
   const height = expanded ? 290 : 202;
@@ -207,7 +300,7 @@ function HorizonCrossSection({ samples, nowSample, nowMinutes, isToday, expanded
   );
 }
 
-function SkyRadar({ samples, nowSample, isToday, expanded = false, t, lang, locale }) {
+function SkyRadar({ samples, moonPass = [], nowSample, isToday, expanded = false, t, lang, locale }) {
   const size = expanded ? 340 : 280;
   const cx = size / 2;
   const cy = size / 2;
@@ -242,7 +335,15 @@ function SkyRadar({ samples, nowSample, isToday, expanded = false, t, lang, loca
   };
 
   const sunSegs = buildSegments('sunAlt', 'sunAz');
-  const moonSegs = buildSegments('moonAlt', 'moonAz');
+  const moonPassPoints =
+    moonPass.length > 1
+      ? moonPass
+          .map((p) => {
+            const pt = project(p.alt, p.az);
+            return `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`;
+          })
+          .join(' ')
+      : '';
 
   const sunNowPt = isToday && nowSample ? project(nowSample.sunAlt, nowSample.sunAz) : null;
   const moonNowPt = isToday && nowSample ? project(nowSample.moonAlt, nowSample.moonAz) : null;
@@ -286,9 +387,9 @@ function SkyRadar({ samples, nowSample, isToday, expanded = false, t, lang, loca
       <text x={size - 6} y={cy + 4} fill="var(--chart-label-muted)" fontSize="10.5" fontWeight="700" textAnchor="end">{cardinals.e}</text>
       <text x={6} y={cy + 4} fill="var(--chart-label-muted)" fontSize="10.5" fontWeight="700" textAnchor="start">{cardinals.w}</text>
 
-      {moonSegs.map((pts, i) => (
-        <polyline key={`m-${i}`} fill="none" stroke="var(--chart-moon-line)" strokeWidth="1.9" strokeDasharray="4 3" opacity="0.88" points={pts} />
-      ))}
+      {moonPassPoints && (
+        <polyline fill="none" stroke="var(--chart-moon-line)" strokeWidth="1.9" strokeDasharray="4 3" opacity="0.88" points={moonPassPoints} />
+      )}
       {sunSegs.map((pts, i) => (
         <polyline key={`s-${i}`} fill="none" stroke="var(--chart-sun-line)" strokeWidth="2.8" strokeLinecap="round" points={pts} />
       ))}
@@ -366,6 +467,13 @@ export default function HorizonSkyView({
   const samples = useMemo(
     () => buildDaySamples(selectedDate, lat, lng, utcOffsetSeconds),
     [selectedDate, lat, lng, utcOffsetSeconds],
+  );
+
+  const nowBucket = Math.floor(nowMinutes / 10);
+  const moonRadarPass = useMemo(
+    () => buildMoonRadarPass(selectedDate, lat, lng, utcOffsetSeconds, isToday, nowMinutes),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [selectedDate, lat, lng, utcOffsetSeconds, isToday, nowBucket],
   );
 
   const nowSample = useMemo(() => {
@@ -462,7 +570,7 @@ export default function HorizonSkyView({
           <HorizonCrossSection samples={samples} nowSample={nowSample} nowMinutes={nowMinutes} isToday={isToday} t={t} />
         )}
         {mode === 'radar' && (
-          <SkyRadar samples={samples} nowSample={nowSample} isToday={isToday} t={t} lang={lang} locale={locale} />
+          <SkyRadar samples={samples} moonPass={moonRadarPass} nowSample={nowSample} isToday={isToday} t={t} lang={lang} locale={locale} />
         )}
         {mode === 'world' && (
           <WorldSunlightMap
@@ -576,7 +684,7 @@ export default function HorizonSkyView({
                 <HorizonCrossSection samples={samples} nowSample={nowSample} nowMinutes={nowMinutes} isToday={isToday} expanded t={t} />
               )}
               {mode === 'radar' && (
-                <SkyRadar samples={samples} nowSample={nowSample} isToday={isToday} expanded t={t} lang={lang} locale={locale} />
+                <SkyRadar samples={samples} moonPass={moonRadarPass} nowSample={nowSample} isToday={isToday} expanded t={t} lang={lang} locale={locale} />
               )}
               {mode === 'world' && (
                 <WorldSunlightMap
