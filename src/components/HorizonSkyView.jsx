@@ -79,14 +79,14 @@ function HorizonCrossSection({ samples, nowSample, nowMinutes, isToday, expanded
       label: `${deg}°`,
       color:
         deg === 0
-          ? 'rgba(226,232,240,0.65)'
+          ? 'var(--chart-horizon-line)'
           : deg === -6
-            ? 'rgba(96,165,250,0.32)'
+            ? 'var(--chart-twilight-6)'
             : deg === -12
-              ? 'rgba(59,130,246,0.32)'
+              ? 'var(--chart-twilight-12)'
               : deg === -18
-                ? 'rgba(30,58,138,0.5)'
-                : 'rgba(148,163,184,0.16)',
+                ? 'var(--chart-twilight-18)'
+                : 'var(--chart-grid)',
       dash: deg === 0 ? '' : '2 4',
     }));
 
@@ -105,8 +105,8 @@ function HorizonCrossSection({ samples, nowSample, nowMinutes, isToday, expanded
         </linearGradient>
       </defs>
 
-      <rect x={padL} y={padT} width={plotW} height={Math.max(0, horizonY - padT)} fill="rgba(56,189,248,0.05)" />
-      <rect x={padL} y={horizonY} width={plotW} height={Math.max(0, padT + plotH - horizonY)} fill="rgba(2,6,23,0.48)" />
+      <rect x={padL} y={padT} width={plotW} height={Math.max(0, horizonY - padT)} fill="var(--chart-sky-above)" />
+      <rect x={padL} y={horizonY} width={plotW} height={Math.max(0, padT + plotH - horizonY)} fill="var(--chart-sky-below)" />
 
       {[0, 6, 12, 18, 24].map((h) => (
         <line
@@ -115,7 +115,7 @@ function HorizonCrossSection({ samples, nowSample, nowMinutes, isToday, expanded
           y1={padT}
           x2={xOf(h * 60)}
           y2={padT + plotH}
-          stroke="rgba(148,163,184,0.14)"
+          stroke="var(--chart-grid)"
           strokeWidth="0.9"
           strokeDasharray="2 3"
         />
@@ -143,7 +143,7 @@ function HorizonCrossSection({ samples, nowSample, nowMinutes, isToday, expanded
             <text
               x={padL - 5}
               y={y + 3}
-              fill={g.deg === 0 ? '#f8fafc' : '#64748b'}
+              fill={g.deg === 0 ? 'var(--chart-label-strong)' : 'var(--chart-label-muted)'}
               fontSize={expanded ? '10' : '8'}
               textAnchor="end"
               fontWeight={g.deg === 0 ? '700' : '400'}
@@ -154,33 +154,33 @@ function HorizonCrossSection({ samples, nowSample, nowMinutes, isToday, expanded
         );
       })}
 
-      <text x={width - padR - 4} y={horizonY - 4} fill="rgba(226,232,240,0.72)" fontSize={expanded ? '9.5' : '7.5'} textAnchor="end">
+      <text x={width - padR - 4} y={horizonY - 4} fill="var(--chart-horizon-text)" fontSize={expanded ? '9.5' : '7.5'} textAnchor="end">
         {t('sky.horizonLabel')}
       </text>
 
-      <path d={moonPath} fill="none" stroke="#cbd5e1" strokeWidth={expanded ? '2.2' : '1.8'} strokeDasharray="4 3" opacity="0.9" />
-      <path d={sunPath} fill="none" stroke="#fbbf24" strokeWidth={expanded ? '3' : '2.4'} strokeLinecap="round" />
+      <path d={moonPath} fill="none" stroke="var(--chart-moon-line)" strokeWidth={expanded ? '2.2' : '1.8'} strokeDasharray="4 3" opacity="0.92" />
+      <path d={sunPath} fill="none" stroke="var(--chart-sun-line)" strokeWidth={expanded ? '3' : '2.4'} strokeLinecap="round" />
 
       {isToday && nowSample && nowX != null && (
         <g>
-          <line x1={nowX} y1={padT} x2={nowX} y2={padT + plotH} stroke="rgba(255,255,255,0.65)" strokeWidth="1.2" strokeDasharray="3 3" />
+          <line x1={nowX} y1={padT} x2={nowX} y2={padT + plotH} stroke="var(--chart-now-line)" strokeWidth="1.2" strokeDasharray="3 3" />
           <text
             x={Math.max(padL + 28, Math.min(width - padR - (expanded ? 28 : 52), nowX))}
             y={padT - 7}
-            fill="#f8fafc"
+            fill="var(--chart-label-strong)"
             fontSize={expanded ? '11' : '9.5'}
             fontWeight="700"
             textAnchor="middle"
           >
             {t('common.now')}: {nowLabel}
           </text>
-          <circle cx={nowX} cy={yOf(nowSample.moonAlt)} r={expanded ? '10' : '7.5'} fill="rgba(226,232,240,0.22)" />
+          <circle cx={nowX} cy={yOf(nowSample.moonAlt)} r={expanded ? '10' : '7.5'} fill="var(--chart-moon-halo)" />
           <circle
             cx={nowX}
             cy={yOf(nowSample.moonAlt)}
             r={expanded ? '5.5' : '4.2'}
-            fill={nowSample.moonAlt >= 0 ? '#f8fafc' : '#64748b'}
-            stroke="#0f172a"
+            fill={nowSample.moonAlt >= 0 ? 'var(--chart-moon-dot-above)' : 'var(--chart-moon-dot-below)'}
+            stroke="var(--radar-dot-stroke)"
             strokeWidth="1.3"
           />
           <circle cx={nowX} cy={yOf(nowSample.sunAlt)} r={expanded ? '11' : '8.5'} fill="rgba(251,191,36,0.26)" />
@@ -189,7 +189,7 @@ function HorizonCrossSection({ samples, nowSample, nowMinutes, isToday, expanded
             cy={yOf(nowSample.sunAlt)}
             r={expanded ? '6' : '4.8'}
             fill={nowSample.sunAlt >= 0 ? '#fde047' : '#f97316'}
-            stroke="#0f172a"
+            stroke="var(--radar-dot-stroke)"
             strokeWidth="1.4"
           />
         </g>
@@ -198,7 +198,7 @@ function HorizonCrossSection({ samples, nowSample, nowMinutes, isToday, expanded
       {[0, 3, 6, 9, 12, 15, 18, 21, 24]
         .filter((h) => expanded || h % 6 === 0)
         .map((h) => (
-          <text key={h} x={xOf(h * 60)} y={height - 7} fill="#64748b" fontSize={expanded ? '10' : '8.5'} textAnchor="middle">
+          <text key={h} x={xOf(h * 60)} y={height - 7} fill="var(--chart-label-muted)" fontSize={expanded ? '10' : '8.5'} textAnchor="middle">
             {String(h).padStart(2, '0')}:00
           </text>
         ))}
@@ -260,45 +260,45 @@ function SkyRadar({ samples, nowSample, isToday, expanded = false, t, lang, loca
     <svg viewBox={`0 0 ${size} ${size}`} style={{ width: '100%', maxWidth: expanded ? 360 : 290, margin: '0 auto', display: 'block' }}>
       <defs>
         <radialGradient id={domeGradId} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#1e3a8a" stopOpacity="0.45" />
-          <stop offset="70%" stopColor="#0f172a" stopOpacity="0.7" />
-          <stop offset="100%" stopColor="#020617" stopOpacity="0.9" />
+          <stop offset="0%" stopColor="var(--radar-dome-0)" stopOpacity="1" />
+          <stop offset="70%" stopColor="var(--radar-dome-70)" stopOpacity="1" />
+          <stop offset="100%" stopColor="var(--radar-dome-100)" stopOpacity="1" />
         </radialGradient>
       </defs>
 
-      <circle cx={cx} cy={cy} r={belowR} fill="rgba(2,6,23,0.45)" stroke="rgba(148,163,184,0.18)" strokeDasharray="3 3" />
-      <circle cx={cx} cy={cy} r={maxR} fill={`url(#${domeGradId})`} stroke="rgba(226,232,240,0.55)" strokeWidth="1.6" />
-      <circle cx={cx} cy={cy} r={(60 / 90) * maxR} fill="none" stroke="rgba(148,163,184,0.22)" strokeDasharray="3 3" />
-      <circle cx={cx} cy={cy} r={(30 / 90) * maxR} fill="none" stroke="rgba(148,163,184,0.22)" strokeDasharray="3 3" />
+      <circle cx={cx} cy={cy} r={belowR} fill="var(--radar-below-fill)" stroke="var(--chart-grid-strong)" strokeDasharray="3 3" />
+      <circle cx={cx} cy={cy} r={maxR} fill={`url(#${domeGradId})`} stroke="var(--chart-horizon-line)" strokeWidth="1.6" />
+      <circle cx={cx} cy={cy} r={(60 / 90) * maxR} fill="none" stroke="var(--chart-grid-strong)" strokeDasharray="3 3" />
+      <circle cx={cx} cy={cy} r={(30 / 90) * maxR} fill="none" stroke="var(--chart-grid-strong)" strokeDasharray="3 3" />
 
-      <line x1={cx} y1={cy - maxR} x2={cx} y2={cy + maxR} stroke="rgba(148,163,184,0.18)" />
-      <line x1={cx - maxR} y1={cy} x2={cx + maxR} y2={cy} stroke="rgba(148,163,184,0.18)" />
+      <line x1={cx} y1={cy - maxR} x2={cx} y2={cy + maxR} stroke="var(--chart-grid-strong)" />
+      <line x1={cx - maxR} y1={cy} x2={cx + maxR} y2={cy} stroke="var(--chart-grid-strong)" />
 
-      <circle cx={cx} cy={cy} r="2.5" fill="rgba(226,232,240,0.65)" />
-      <text x={cx + 5} y={cy - 4} fill="rgba(226,232,240,0.65)" fontSize="8">{t('sky.zenithLabel')}</text>
-      <text x={cx + 4} y={cy - (30 / 90) * maxR + 9} fill="#64748b" fontSize="8">60°</text>
-      <text x={cx + 4} y={cy - (60 / 90) * maxR + 9} fill="#64748b" fontSize="8">30°</text>
+      <circle cx={cx} cy={cy} r="2.5" fill="var(--chart-horizon-text)" />
+      <text x={cx + 5} y={cy - 4} fill="var(--chart-horizon-text)" fontSize="8">{t('sky.zenithLabel')}</text>
+      <text x={cx + 4} y={cy - (30 / 90) * maxR + 9} fill="var(--chart-label-muted)" fontSize="8">60°</text>
+      <text x={cx + 4} y={cy - (60 / 90) * maxR + 9} fill="var(--chart-label-muted)" fontSize="8">30°</text>
 
-      <text x={cx} y={14} fill="#e2e8f0" fontSize="11" fontWeight="700" textAnchor="middle">{cardinals.n}</text>
-      <text x={cx} y={size - 6} fill="#fbbf24" fontSize="11" fontWeight="700" textAnchor="middle">{cardinals.s}</text>
-      <text x={size - 6} y={cy + 4} fill="#94a3b8" fontSize="10.5" fontWeight="700" textAnchor="end">{cardinals.e}</text>
-      <text x={6} y={cy + 4} fill="#94a3b8" fontSize="10.5" fontWeight="700" textAnchor="start">{cardinals.w}</text>
+      <text x={cx} y={14} fill="var(--chart-label-strong)" fontSize="11" fontWeight="700" textAnchor="middle">{cardinals.n}</text>
+      <text x={cx} y={size - 6} fill="var(--chart-sun-line)" fontSize="11" fontWeight="700" textAnchor="middle">{cardinals.s}</text>
+      <text x={size - 6} y={cy + 4} fill="var(--chart-label-muted)" fontSize="10.5" fontWeight="700" textAnchor="end">{cardinals.e}</text>
+      <text x={6} y={cy + 4} fill="var(--chart-label-muted)" fontSize="10.5" fontWeight="700" textAnchor="start">{cardinals.w}</text>
 
       {moonSegs.map((pts, i) => (
-        <polyline key={`m-${i}`} fill="none" stroke="#cbd5e1" strokeWidth="1.9" strokeDasharray="4 3" opacity="0.85" points={pts} />
+        <polyline key={`m-${i}`} fill="none" stroke="var(--chart-moon-line)" strokeWidth="1.9" strokeDasharray="4 3" opacity="0.88" points={pts} />
       ))}
       {sunSegs.map((pts, i) => (
-        <polyline key={`s-${i}`} fill="none" stroke="#fbbf24" strokeWidth="2.8" strokeLinecap="round" points={pts} />
+        <polyline key={`s-${i}`} fill="none" stroke="var(--chart-sun-line)" strokeWidth="2.8" strokeLinecap="round" points={pts} />
       ))}
 
       {moonNowPt && (() => {
         const lbl = labelOffset(moonNowPt, `${t('common.moon')} ${formatDeg(nowSample.moonAlt, locale)}`);
         return (
           <g>
-            <line x1={cx} y1={cy} x2={moonNowPt.x} y2={moonNowPt.y} stroke="rgba(226,232,240,0.28)" strokeWidth="1" strokeDasharray="2 3" />
-            <circle cx={moonNowPt.x} cy={moonNowPt.y} r="9" fill={moonNowPt.above ? 'rgba(226,232,240,0.26)' : 'rgba(148,163,184,0.14)'} />
-            <circle cx={moonNowPt.x} cy={moonNowPt.y} r="5" fill={moonNowPt.above ? '#f8fafc' : '#64748b'} stroke="#0f172a" strokeWidth="1.4" />
-            <text x={lbl.x} y={lbl.y} fill="#f1f5f9" fontSize="9" fontWeight="700" textAnchor={lbl.anchor} stroke="#070c18" strokeWidth="2.5" paintOrder="stroke">
+            <line x1={cx} y1={cy} x2={moonNowPt.x} y2={moonNowPt.y} stroke="var(--chart-grid-strong)" strokeWidth="1" strokeDasharray="2 3" />
+            <circle cx={moonNowPt.x} cy={moonNowPt.y} r="9" fill={moonNowPt.above ? 'var(--chart-moon-halo)' : 'rgba(148,163,184,0.14)'} />
+            <circle cx={moonNowPt.x} cy={moonNowPt.y} r="5" fill={moonNowPt.above ? 'var(--chart-moon-dot-above)' : 'var(--chart-moon-dot-below)'} stroke="var(--radar-dot-stroke)" strokeWidth="1.4" />
+            <text x={lbl.x} y={lbl.y} fill="var(--chart-label-strong)" fontSize="9" fontWeight="700" textAnchor={lbl.anchor} stroke="var(--radar-label-halo)" strokeWidth="2.5" paintOrder="stroke">
               {lbl.text}
             </text>
           </g>
@@ -309,10 +309,10 @@ function SkyRadar({ samples, nowSample, isToday, expanded = false, t, lang, loca
         const lbl = labelOffset(sunNowPt, `${t('common.sun')} ${formatDeg(nowSample.sunAlt, locale)}`);
         return (
           <g>
-            <line x1={cx} y1={cy} x2={sunNowPt.x} y2={sunNowPt.y} stroke="rgba(251,191,36,0.32)" strokeWidth="1" strokeDasharray="2 3" />
+            <line x1={cx} y1={cy} x2={sunNowPt.x} y2={sunNowPt.y} stroke="rgba(251,191,36,0.35)" strokeWidth="1" strokeDasharray="2 3" />
             <circle cx={sunNowPt.x} cy={sunNowPt.y} r="10" fill={sunNowPt.above ? 'rgba(251,191,36,0.28)' : 'rgba(249,115,22,0.18)'} />
-            <circle cx={sunNowPt.x} cy={sunNowPt.y} r="5.5" fill={sunNowPt.above ? '#fde047' : '#f97316'} stroke="#0f172a" strokeWidth="1.4" />
-            <text x={lbl.x} y={lbl.y} fill={sunNowPt.above ? '#fde047' : '#fb923c'} fontSize="9" fontWeight="700" textAnchor={lbl.anchor} stroke="#070c18" strokeWidth="2.5" paintOrder="stroke">
+            <circle cx={sunNowPt.x} cy={sunNowPt.y} r="5.5" fill={sunNowPt.above ? '#fde047' : '#f97316'} stroke="var(--radar-dot-stroke)" strokeWidth="1.4" />
+            <text x={lbl.x} y={lbl.y} fill={sunNowPt.above ? 'var(--chart-sun-label-above)' : 'var(--chart-sun-label-below)'} fontSize="9" fontWeight="700" textAnchor={lbl.anchor} stroke="var(--radar-label-halo)" strokeWidth="2.5" paintOrder="stroke">
               {lbl.text}
             </text>
           </g>
@@ -373,7 +373,7 @@ export default function HorizonSkyView({
 
       <div className="stat-box readout-box">
         <div className="stat-label" style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-          <i className="legend-dot" style={{ background: nowSample.moonAlt >= 0 ? '#f8fafc' : '#64748b', borderRadius: '50%' }} />
+          <i className="legend-dot" style={{ background: nowSample.moonAlt >= 0 ? 'var(--chart-moon-dot-above)' : 'var(--chart-moon-dot-below)', borderRadius: '50%' }} />
           {t('common.moon')} {isToday ? t('sky.nowSuffix') : ''}
         </div>
         <div className="readout-alt moon">{formatDeg(nowSample.moonAlt, locale)}</div>
@@ -432,7 +432,7 @@ export default function HorizonSkyView({
           {t('common.sun')} ({nowSample.sunAlt >= 0 ? t('common.aboveShort') : t('common.belowShort')})
         </span>
         <span className="legend-item">
-          <i className="legend-dot" style={{ background: nowSample.moonAlt >= 0 ? '#f8fafc' : '#64748b', borderRadius: '50%' }} />
+          <i className="legend-dot" style={{ background: nowSample.moonAlt >= 0 ? 'var(--chart-moon-dot-above)' : 'var(--chart-moon-dot-below)', borderRadius: '50%' }} />
           {t('common.moon')} ({nowSample.moonAlt >= 0 ? t('common.aboveShort') : t('common.belowShort')})
         </span>
       </div>

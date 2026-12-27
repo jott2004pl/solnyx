@@ -22,6 +22,31 @@
   --bad: #f87171;
   --shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
   --nav-bg: rgba(9, 15, 30, 0.92);
+  --chart-sky-above: rgba(56, 189, 248, 0.05);
+  --chart-sky-below: rgba(2, 6, 23, 0.48);
+  --chart-grid: rgba(148, 163, 184, 0.14);
+  --chart-grid-strong: rgba(148, 163, 184, 0.22);
+  --chart-horizon-line: rgba(226, 232, 240, 0.65);
+  --chart-horizon-text: rgba(226, 232, 240, 0.72);
+  --chart-label-strong: #f8fafc;
+  --chart-label-muted: #64748b;
+  --chart-now-line: rgba(255, 255, 255, 0.65);
+  --chart-moon-line: #cbd5e1;
+  --chart-moon-dot-above: #f8fafc;
+  --chart-moon-dot-below: #64748b;
+  --chart-moon-halo: rgba(226, 232, 240, 0.24);
+  --chart-sun-line: #fbbf24;
+  --chart-sun-label-above: #fde047;
+  --chart-sun-label-below: #fb923c;
+  --chart-twilight-6: rgba(96, 165, 250, 0.32);
+  --chart-twilight-12: rgba(59, 130, 246, 0.32);
+  --chart-twilight-18: rgba(30, 58, 138, 0.5);
+  --radar-below-fill: rgba(2, 6, 23, 0.45);
+  --radar-dome-0: rgba(30, 58, 138, 0.45);
+  --radar-dome-70: rgba(15, 23, 42, 0.7);
+  --radar-dome-100: rgba(2, 6, 23, 0.9);
+  --radar-label-halo: #070c18;
+  --radar-dot-stroke: #0f172a;
 }
 
 [data-theme="light"] {
@@ -45,6 +70,31 @@
   --bad: #dc2626;
   --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
   --nav-bg: rgba(255, 255, 255, 0.94);
+  --chart-sky-above: rgba(14, 165, 233, 0.1);
+  --chart-sky-below: rgba(15, 23, 42, 0.12);
+  --chart-grid: rgba(15, 23, 42, 0.12);
+  --chart-grid-strong: rgba(15, 23, 42, 0.2);
+  --chart-horizon-line: rgba(15, 23, 42, 0.62);
+  --chart-horizon-text: rgba(15, 23, 42, 0.8);
+  --chart-label-strong: #0f172a;
+  --chart-label-muted: #475569;
+  --chart-now-line: rgba(15, 23, 42, 0.62);
+  --chart-moon-line: #475569;
+  --chart-moon-dot-above: #334155;
+  --chart-moon-dot-below: #64748b;
+  --chart-moon-halo: rgba(51, 65, 85, 0.2);
+  --chart-sun-line: #d97706;
+  --chart-sun-label-above: #b45309;
+  --chart-sun-label-below: #c2410c;
+  --chart-twilight-6: rgba(2, 132, 199, 0.35);
+  --chart-twilight-12: rgba(37, 99, 235, 0.36);
+  --chart-twilight-18: rgba(30, 58, 138, 0.42);
+  --radar-below-fill: rgba(15, 23, 42, 0.08);
+  --radar-dome-0: rgba(186, 230, 253, 0.72);
+  --radar-dome-70: rgba(226, 232, 240, 0.78);
+  --radar-dome-100: rgba(203, 213, 225, 0.88);
+  --radar-label-halo: #ffffff;
+  --radar-dot-stroke: #ffffff;
 }
 
 * {

@@ -5,7 +5,38 @@
 // - Reverse geocoding: https://api.bigdatacloud.net/data/reverse-geocode-client
 // - City search: https://geocoding-api.open-meteo.com/v1/search
 
+import * as SunCalc from 'suncalc';
 import { addDays } from '../utils/formatters';
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function toIsoSafe(d) {
+  return d instanceof Date && !Number.isNaN(d.getTime()) ? d.toISOString() : null;
+}
+
+function computeSunFallback(lat, lng, isoDate) {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const t = SunCalc.getTimes(new Date(Date.UTC(y, m - 1, d, 12, 0, 0)), lat, lng);
+  const sunrise = toIsoSafe(t.sunrise);
+  const sunset = toIsoSafe(t.sunset);
+  const dayLength =
+    sunrise && sunset ? Math.round((t.sunset.getTime() - t.sunrise.getTime()) / 1000) : null;
+  return {
+    date: isoDate,
+    sunrise,
+    sunset,
+    solarNoon: toIsoSafe(t.solarNoon),
+    dayLength: dayLength != null && dayLength >= 0 ? dayLength : null,
+    civilBegin: toIsoSafe(t.dawn),
+    civilEnd: toIsoSafe(t.dusk),
+    nauticalBegin: toIsoSafe(t.nauticalDawn),
+    nauticalEnd: toIsoSafe(t.nauticalDusk),
+    astroBegin: toIsoSafe(t.nightEnd),
+    astroEnd: toIsoSafe(t.night),
+  };
+}
 
 const CACHE_PREFIX = 'dzien_api_v1_';
 const memoryCache = new Map();
@@ -64,9 +95,25 @@ export async function fetchSunData(lat, lng, isoDate) {
   if (cached) return cached;
 
   const url = `https://api.sunrise-sunset.org/json?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}&date=${isoDate}&formatted=0`;
-  const json = await fetchJson(url);
-  if (json.status !== 'OK' || !json.results) {
-    throw new Error('Nie udało się pobrać danych słonecznych');
+  let json = null;
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      json = await fetchJson(url);
+      if (json.status !== 'OK' || !json.results) {
+        throw new Error('Nie udało się pobrać danych słonecznych');
+      }
+      lastErr = null;
+      break;
+    } catch (err) {
+      lastErr = err;
+      if (attempt < 2) {
+        await sleep(350);
+      }
+    }
+  }
+  if (lastErr || !json?.results) {
+    throw lastErr || new Error('Nie udało się pobrać danych słonecznych');
   }
   const r = json.results;
   const result = {
@@ -164,10 +211,13 @@ export async function fetchSolsticeExtremes(lat, lng, year) {
   const juneDates = [`${year}-06-20`, `${year}-06-21`, `${year}-06-22`];
   const decDates = [`${year}-12-20`, `${year}-12-21`, `${year}-12-22`];
 
-  const [juneResults, decResults] = await Promise.all([
-    Promise.all(juneDates.map((d) => fetchSunData(lat, lng, d))),
-    Promise.all(decDates.map((d) => fetchSunData(lat, lng, d))),
-  ]);
+  const juneResults = await Promise.all(
+    juneDates.map((d) => fetchSunData(lat, lng, d).catch(() => computeSunFallback(lat, lng, d))),
+  );
+  await sleep(120);
+  const decResults = await Promise.all(
+    decDates.map((d) => fetchSunData(lat, lng, d).catch(() => computeSunFallback(lat, lng, d))),
+  );
 
   const all = [...juneResults, ...decResults].filter((r) => typeof r.dayLength === 'number');
   if (all.length === 0) {
@@ -198,16 +248,29 @@ export async function fetchSurroundingDays(lat, lng, isoDate, rangeDays = 7) {
   for (let i = -rangeDays; i <= rangeDays; i += 1) {
     dates.push(addDays(isoDate, i));
   }
-  const results = await Promise.all(
-    dates.map(async (d) => {
-      try {
-        const sun = await fetchSunData(lat, lng, d);
-        return { date: d, dayLength: sun.dayLength, sunrise: sun.sunrise, sunset: sun.sunset };
-      } catch {
-        return { date: d, dayLength: null, sunrise: null, sunset: null };
-      }
-    }),
-  );
+  const BATCH_SIZE = 3;
+  const results = [];
+  for (let i = 0; i < dates.length; i += BATCH_SIZE) {
+    const batch = dates.slice(i, i + BATCH_SIZE);
+    const hasUncached = batch.some(
+      (d) => !readCache(`sun_${roundCoord(lat)}_${roundCoord(lng)}_${d}`, 1000 * 60 * 60 * 24 * 30),
+    );
+    const batchResults = await Promise.all(
+      batch.map(async (d) => {
+        try {
+          const sun = await fetchSunData(lat, lng, d);
+          return { date: d, dayLength: sun.dayLength, sunrise: sun.sunrise, sunset: sun.sunset };
+        } catch {
+          const fb = computeSunFallback(lat, lng, d);
+          return { date: d, dayLength: fb.dayLength, sunrise: fb.sunrise, sunset: fb.sunset };
+        }
+      }),
+    );
+    results.push(...batchResults);
+    if (hasUncached && i + BATCH_SIZE < dates.length) {
+      await sleep(120);
+    }
+  }
   return results;
 }
 
