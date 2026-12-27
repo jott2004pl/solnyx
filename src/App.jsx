@@ -509,6 +509,7 @@ function AppContent({ settings, setSettings }) {
               lng={location.lng}
               locationName={location.name}
               timezone={timezone}
+              theme={settings.theme}
             />
           )}
 

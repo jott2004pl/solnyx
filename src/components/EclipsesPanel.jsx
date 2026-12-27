@@ -1,5 +1,7 @@
-import { useState, useMemo } from 'react';
-import { Moon, Sun, Globe, Eye, ChevronDown, ChevronUp } from 'lucide-react';
+import { useState, useMemo, useEffect } from 'react';
+import { Moon, Sun, Globe, Eye, MapPin, ChevronDown, ChevronUp } from 'lucide-react';
+import SolarEclipseMap from './SolarEclipseMap';
+import { reverseGeocodePlaceOrOcean } from '../services/astronomyApi';
 import {
   AVG_MOON_DISTANCE_KM,
   MIN_MOON_DISTANCE_KM,
@@ -470,15 +472,43 @@ function LunarEventExpanded({ entry, uid, timezone }) {
   );
 }
 
-export default function EclipsesPanel({ lat, lng, locationName, timezone }) {
+export default function EclipsesPanel({ lat, lng, locationName, timezone, theme = 'dark' }) {
   const { t, lang, locale } = useI18n();
   const [lunarScope, setLunarScope] = useState('local');
   const [expandedIndex, setExpandedIndex] = useState(0);
+  const [expandedSolarIndex, setExpandedSolarIndex] = useState(null);
+  const [placeLabels, setPlaceLabels] = useState({});
 
   const events = useMemo(
     () => computeAstronomyEvents(lat, lng, new Date(), timezone),
     [lat, lng, timezone],
   );
+
+  // Resolve localized country / ocean names for the 5 global solar eclipses
+  useEffect(() => {
+    let active = true;
+    const list = events.globalSolarEclipses || [];
+    if (list.length === 0) return undefined;
+
+    (async () => {
+      for (let i = 0; i < list.length; i += 1) {
+        const g = list[i];
+        const key = `${g.peakDate.toISOString()}_${lang}`;
+        const res = await reverseGeocodePlaceOrOcean(g.latitude, g.longitude, lang);
+        if (!active) return;
+        if (res?.label) {
+          setPlaceLabels((prev) => (prev[key] ? prev : { ...prev, [key]: res }));
+        }
+        if (i < list.length - 1) {
+          await new Promise((r) => setTimeout(r, 80));
+        }
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [events.globalSolarEclipses, lang]);
 
   const lunarList =
     lunarScope === 'local'
@@ -637,48 +667,81 @@ export default function EclipsesPanel({ lat, lng, locationName, timezone }) {
         </div>
 
         <div className="global-eclipse-list">
-          {events.globalSolarEclipses.map((g, idx) => (
-            <div key={`${g.peakDate.toISOString()}-${idx}`} className="global-eclipse-item">
-              <div className="global-eclipse-row-inner">
-                <div className="global-solar-thumb">
-                  <SolarEclipseSvg
-                    kind={g.kind}
-                    obscurationPct={g.obscurationPct ?? g.visualObscurationPct}
-                    uid={`global-solar-${idx}`}
-                    mini
-                  />
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="global-eclipse-top">
-                    <div>
-                      <div style={{ fontWeight: 700, fontSize: '0.85rem', textTransform: 'capitalize' }}>
-                        {formatEventDate(g.peakDate, timezone, locale)}
+          {events.globalSolarEclipses.map((g, idx) => {
+            const isExpanded = expandedSolarIndex === idx;
+            const regionLabel = regionDict[g.regionKey] || g.regionKey;
+            const placeKey = `${g.peakDate.toISOString()}_${lang}`;
+            const resolvedPlace = placeLabels[placeKey];
+            const placeLine = resolvedPlace?.label
+              ? `${resolvedPlace.label} · ${regionLabel}`
+              : regionLabel;
+
+            return (
+              <div
+                key={`${g.peakDate.toISOString()}-${idx}`}
+                className={`global-eclipse-item clickable ${isExpanded ? 'expanded' : ''}`}
+                onClick={() => setExpandedSolarIndex(isExpanded ? null : idx)}
+              >
+                <div className="global-eclipse-row-inner">
+                  <div className="global-solar-thumb">
+                    <SolarEclipseSvg
+                      kind={g.kind}
+                      obscurationPct={g.obscurationPct ?? g.visualObscurationPct}
+                      uid={`global-solar-${idx}`}
+                      mini
+                    />
+                  </div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div className="global-eclipse-top" style={{ alignItems: 'center' }}>
+                      <div className="global-eclipse-place" style={{ flex: 1, minWidth: 0 }}>
+                        <MapPin size={13} className="global-place-icon" />
+                        <span>{placeLine}</span>
                       </div>
-                      <div className="dim" style={{ fontSize: '0.7rem' }}>
-                        {formatCountdownLocalized(g.peakDate, t)} · {formatEventTime(g.peakDate, timezone, locale)} · {regionDict[g.regionKey] || g.regionKey}
-                      </div>
-                      <div className="dim" style={{ fontSize: '0.67rem' }}>
-                        {t('eclipses.maxLabel')} {formatCoords(g.latitude, g.longitude)}
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexShrink: 0 }}>
+                        <span className={`badge ${g.kind === 'total' ? 'blood' : g.kind === 'annular' ? 'mid' : 'neutral'}`}>
+                          {solarKindLabel(g.kind, t)}
+                        </span>
+                        {isExpanded ? (
+                          <ChevronUp size={16} color="var(--text-dim)" />
+                        ) : (
+                          <ChevronDown size={16} color="var(--text-dim)" />
+                        )}
                       </div>
                     </div>
-                    <span className={`badge ${g.kind === 'total' ? 'blood' : g.kind === 'annular' ? 'mid' : 'neutral'}`}>
-                      {solarKindLabel(g.kind, t)}
-                    </span>
-                  </div>
-                  <div style={{ marginTop: 5 }}>
-                    {g.visibleLocally ? (
-                      <span className="badge good">
-                        <Eye size={11} />
-                        {t('eclipses.visibleLocally')}{g.localObscurationPct != null ? ` · ${g.localObscurationPct}%` : ''}
-                      </span>
-                    ) : (
-                      <span className="badge neutral">{t('eclipses.notVisibleLocally')}</span>
-                    )}
+                    <div style={{ fontWeight: 600, fontSize: '0.82rem', textTransform: 'capitalize', marginTop: 3 }}>
+                      {formatEventDate(g.peakDate, timezone, locale)} · {formatEventTime(g.peakDate, timezone, locale)}
+                    </div>
+                    <div className="dim" style={{ fontSize: '0.69rem' }}>
+                      {formatCountdownLocalized(g.peakDate, t)} · {t('eclipses.maxLabel')} {formatCoords(g.latitude, g.longitude)}
+                    </div>
+                    <div style={{ marginTop: 5, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                      {g.visibleLocally ? (
+                        <span className="badge good">
+                          <Eye size={11} />
+                          {t('eclipses.visibleLocally')}{g.localObscurationPct != null ? ` · ${g.localObscurationPct}%` : ''}
+                        </span>
+                      ) : (
+                        <span className="badge neutral">{t('eclipses.notVisibleLocally')}</span>
+                      )}
+                      {!isExpanded && (
+                        <span className="dim" style={{ fontSize: '0.67rem' }}>{t('eclipses.mapTapHint')}</span>
+                      )}
+                    </div>
                   </div>
                 </div>
+
+                {isExpanded && (
+                  <SolarEclipseMap
+                    eclipse={g}
+                    userLat={lat}
+                    userLng={lng}
+                    timezone={timezone}
+                    theme={theme}
+                  />
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
 
         <div className="muted" style={{ fontSize: '0.68rem', marginTop: 8, textAlign: 'center' }}>

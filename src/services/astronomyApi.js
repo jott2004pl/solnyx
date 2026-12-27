@@ -304,6 +304,82 @@ export async function reverseGeocode(lat, lng, lang = 'en') {
 }
 
 /**
+ * Reverse geocode coordinates to a localized country name or ocean/sea name
+ * for global solar eclipse cards. Cached for 30 days. Never throws.
+ */
+export async function reverseGeocodePlaceOrOcean(lat, lng, lang = 'en') {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  const safeLang = encodeURIComponent(lang || 'en');
+  const key = `geo_ecl_${Number(lat).toFixed(2)}_${Number(lng).toFixed(2)}_${safeLang}`;
+  const cached = readCache(key, 1000 * 60 * 60 * 24 * 30);
+  if (cached) return cached;
+
+  try {
+    const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${Number(lat).toFixed(4)}&longitude=${Number(lng).toFixed(4)}&localityLanguage=${safeLang}`;
+    const json = await fetchJson(url, 7000);
+    if (json?.countryName && String(json.countryName).trim()) {
+      const result = { label: String(json.countryName).trim(), isOcean: false };
+      writeCache(key, result);
+      return result;
+    }
+
+    const info = Array.isArray(json?.localityInfo?.informative) ? json.localityInfo.informative : [];
+    const waterMatch = info.find((item) => {
+      const desc = String(item?.description || '').toLowerCase();
+      const name = String(item?.name || '').trim();
+      return name && (desc.includes('ocean') || desc.includes('sea') || desc.includes('gulf') || desc.includes('bay') || /ocean|morze|sea|zalew|zatoka|meer|ozean|moře|more|óceán|tenger|океан|море/i.test(name));
+    });
+    const fallbackInfo = info.find((item) => {
+      const name = String(item?.name || '').trim();
+      return (
+        name &&
+        item?.order <= 3 &&
+        !/^\d[\d\s-]*$/.test(name) &&
+        !/^(earth|ziemia|erde|země|zem|земля|föld|zemlja|world)$/i.test(name)
+      );
+    });
+    const chosen = waterMatch?.name || fallbackInfo?.name || '';
+    if (chosen) {
+      const result = { label: String(chosen).trim(), isOcean: true };
+      writeCache(key, result);
+      return result;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Resolves up to 4 evenly spaced points along an eclipse centerline to unique country names.
+ * Cached for 30 days. Never throws.
+ */
+export async function fetchCountriesAlongPath(points, lang = 'en', cacheId = '') {
+  if (!Array.isArray(points) || points.length === 0) return [];
+  const safeLang = encodeURIComponent(lang || 'en');
+  const key = cacheId ? `geo_path_${cacheId}_${safeLang}` : null;
+  if (key) {
+    const cached = readCache(key, 1000 * 60 * 60 * 24 * 30);
+    if (Array.isArray(cached)) return cached;
+  }
+
+  const samples = points.slice(0, 4);
+  const countries = [];
+  for (let i = 0; i < samples.length; i += 1) {
+    const pt = samples[i];
+    const res = await reverseGeocodePlaceOrOcean(pt.lat, pt.lng, lang);
+    if (res && !res.isOcean && res.label && !countries.includes(res.label)) {
+      countries.push(res.label);
+    }
+    if (i < samples.length - 1) {
+      await sleep(90);
+    }
+  }
+  if (key) writeCache(key, countries);
+  return countries;
+}
+
+/**
  * Search locations by name using Open-Meteo Geocoding API in the requested language.
  */
 export async function searchLocations(query, lang = 'en') {

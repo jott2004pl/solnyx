@@ -7,7 +7,260 @@ export const MAX_MOON_DISTANCE_KM = 406700;
 export const KM_PER_AU = 149597870.7;
 
 const MOON_DIAMETER_KM = 3474.8;
+const EARTH_RADIUS_KM = 6371;
+const SUN_RADIUS_KM = 695700;
+const MOON_RADIUS_KM = 1737.4;
+const DEG2RAD = Math.PI / 180;
 const eventsCache = new Map();
+const solarMapCache = new Map();
+
+function wrapLngDeg(deg) {
+  return ((((deg + 180) % 360) + 360) % 360) - 180;
+}
+
+/**
+ * Computes the solar eclipse visibility footprint (180x90 max obscuration grid),
+ * central total/annular path segments (split cleanly at the antimeridian),
+ * global start/peak/end timestamps, peak coordinates, and a smart 2:1 zoom bounding box.
+ */
+export function computeSolarEclipseMapData(peakDate, kind = 'partial', knownLat = null, knownLng = null) {
+  const key = peakDate instanceof Date ? peakDate.toISOString() : String(peakDate);
+  if (solarMapCache.has(key)) return solarMapCache.get(key);
+
+  const peakMs = peakDate instanceof Date ? peakDate.getTime() : new Date(peakDate).getTime();
+  const isCentral = kind === 'total' || kind === 'annular';
+
+  // 1. Central path (every 3 minutes)
+  const rawPath = [];
+  let centralBegin = null;
+  let centralEnd = null;
+
+  if (isCentral) {
+    for (let m = -210; m <= 210; m += 3) {
+      const dt = new Date(peakMs + m * 60000);
+      const rot = Astronomy.Rotation_EQJ_EQD(dt);
+      const sv = Astronomy.RotateVector(rot, Astronomy.GeoVector(Astronomy.Body.Sun, dt, false));
+      const mv = Astronomy.RotateVector(rot, Astronomy.GeoVector(Astronomy.Body.Moon, dt, false));
+      const sx = sv.x * KM_PER_AU;
+      const sy = sv.y * KM_PER_AU;
+      const sz = sv.z * KM_PER_AU;
+      const mx = mv.x * KM_PER_AU;
+      const my = mv.y * KM_PER_AU;
+      const mz = mv.z * KM_PER_AU;
+      const dx = mx - sx;
+      const dy = my - sy;
+      const dz = mz - sz;
+      const dl = Math.hypot(dx, dy, dz);
+      const ux = dx / dl;
+      const uy = dy / dl;
+      const uz = dz / dl;
+      const b = 2 * (mx * ux + my * uy + mz * uz);
+      const c = mx * mx + my * my + mz * mz - EARTH_RADIUS_KM * EARTH_RADIUS_KM;
+      const disc = b * b - 4 * c;
+      if (disc >= 0) {
+        const s = (-b - Math.sqrt(disc)) / 2;
+        const px = mx + s * ux;
+        const py = my + s * uy;
+        const pz = mz + s * uz;
+        const gast = Astronomy.SiderealTime(dt);
+        const lat = Math.asin(Math.max(-1, Math.min(1, pz / EARTH_RADIUS_KM))) / DEG2RAD;
+        const lng = wrapLngDeg(Math.atan2(py, px) / DEG2RAD - gast * 15);
+        if (!centralBegin) centralBegin = dt;
+        centralEnd = dt;
+        rawPath.push({ lat, lng });
+      }
+    }
+  }
+
+  // Split central path at antimeridian jumps > 180°
+  const centralPathSegments = [];
+  let currentSeg = [];
+  for (let i = 0; i < rawPath.length; i += 1) {
+    const pt = rawPath[i];
+    if (currentSeg.length > 0 && Math.abs(pt.lng - currentSeg[currentSeg.length - 1].lng) > 180) {
+      if (currentSeg.length >= 2) centralPathSegments.push(currentSeg);
+      currentSeg = [];
+    }
+    currentSeg.push(pt);
+  }
+  if (currentSeg.length >= 2) centralPathSegments.push(currentSeg);
+
+  // Pick up to 4 evenly spaced path samples for country lookup
+  const pathSamples = [];
+  if (rawPath.length > 0) {
+    const count = Math.min(4, rawPath.length);
+    for (let i = 0; i < count; i += 1) {
+      const idx =
+        count === 1
+          ? Math.floor(rawPath.length / 2)
+          : Math.round(((i + 0.5) / count) * (rawPath.length - 1));
+      pathSamples.push(rawPath[idx]);
+    }
+  }
+
+  // 2. Global partial visibility grid (180x90, 2° resolution, every 6 min)
+  const gridW = 180;
+  const gridH = 90;
+  const maxObs = new Float32Array(gridW * gridH);
+  const sinLat = new Float32Array(gridH);
+  const cosLat = new Float32Array(gridH);
+  for (let y = 0; y < gridH; y += 1) {
+    const latRad = (89 - y * 2) * DEG2RAD;
+    sinLat[y] = Math.sin(latRad);
+    cosLat[y] = Math.cos(latRad);
+  }
+
+  const cosTh = new Float32Array(gridW);
+  const sinTh = new Float32Array(gridW);
+  let globalBegin = null;
+  let globalEnd = null;
+  let bestObs = 0;
+  let bestLat = 0;
+  let bestLng = 0;
+
+  for (let m = -210; m <= 210; m += 6) {
+    const dt = new Date(peakMs + m * 60000);
+    const rot = Astronomy.Rotation_EQJ_EQD(dt);
+    const sv = Astronomy.RotateVector(rot, Astronomy.GeoVector(Astronomy.Body.Sun, dt, false));
+    const mv = Astronomy.RotateVector(rot, Astronomy.GeoVector(Astronomy.Body.Moon, dt, false));
+    const sx = sv.x * KM_PER_AU;
+    const sy = sv.y * KM_PER_AU;
+    const sz = sv.z * KM_PER_AU;
+    const mx = mv.x * KM_PER_AU;
+    const my = mv.y * KM_PER_AU;
+    const mz = mv.z * KM_PER_AU;
+    const gastRad = Astronomy.SiderealTime(dt) * 15 * DEG2RAD;
+
+    for (let x = 0; x < gridW; x += 1) {
+      const th = (x * 2 + 1 - 180) * DEG2RAD + gastRad;
+      cosTh[x] = Math.cos(th);
+      sinTh[x] = Math.sin(th);
+    }
+
+    for (let y = 0; y < gridH; y += 1) {
+      const ez = EARTH_RADIUS_KM * sinLat[y];
+      const cLat = EARTH_RADIUS_KM * cosLat[y];
+      const row = y * gridW;
+      for (let x = 0; x < gridW; x += 1) {
+        const ex = cLat * cosTh[x];
+        const ey = cLat * sinTh[x];
+        const vsx = sx - ex;
+        const vsy = sy - ey;
+        const vsz = sz - ez;
+        if (vsx * ex + vsy * ey + vsz * ez <= 0) continue;
+
+        const vmx = mx - ex;
+        const vmy = my - ey;
+        const vmz = mz - ez;
+        const dS = Math.hypot(vsx, vsy, vsz);
+        const dM = Math.hypot(vmx, vmy, vmz);
+        const cosSep = Math.max(-1, Math.min(1, (vsx * vmx + vsy * vmy + vsz * vmz) / (dS * dM)));
+        if (cosSep < 0.99935) continue;
+
+        const sep = Math.acos(cosSep);
+        const rS = SUN_RADIUS_KM / dS;
+        const rM = MOON_RADIUS_KM / dM;
+        if (sep >= rS + rM) continue;
+
+        let obs;
+        if (sep <= Math.abs(rM - rS)) {
+          obs = rM >= rS ? 1 : (rM / rS) * (rM / rS);
+        } else {
+          const p1 = rS * rS * Math.acos(Math.max(-1, Math.min(1, (sep * sep + rS * rS - rM * rM) / (2 * sep * rS))));
+          const p2 = rM * rM * Math.acos(Math.max(-1, Math.min(1, (sep * sep + rM * rM - rS * rS) / (2 * sep * rM))));
+          const p3 = 0.5 * Math.sqrt(Math.max(0, (-sep + rS + rM) * (sep + rS - rM) * (sep - rS + rM) * (sep + rS + rM)));
+          obs = (p1 + p2 - p3) / (Math.PI * rS * rS);
+        }
+
+        if (obs > 0.005) {
+          if (!globalBegin) globalBegin = dt;
+          globalEnd = dt;
+        }
+        if (obs > maxObs[row + x]) maxObs[row + x] = obs;
+        if (obs > bestObs) {
+          bestObs = obs;
+          bestLat = 89 - y * 2;
+          bestLng = x * 2 + 1 - 180;
+        }
+      }
+    }
+  }
+
+  // 3. Smart 2:1 zoom bounding box in equirectangular 360x180 coords
+  let minX = 360;
+  let maxX = 0;
+  let minY = 180;
+  let maxY = 0;
+  let hasLeft = false;
+  let hasRight = false;
+
+  for (let y = 0; y < gridH; y += 1) {
+    const row = y * gridW;
+    for (let x = 0; x < gridW; x += 1) {
+      if (maxObs[row + x] > 0.01) {
+        const px = x * 2 + 1;
+        const py = y * 2 + 1;
+        if (px < minX) minX = px;
+        if (px > maxX) maxX = px;
+        if (py < minY) minY = py;
+        if (py > maxY) maxY = py;
+        if (x <= 2) hasLeft = true;
+        if (x >= gridW - 3) hasRight = true;
+      }
+    }
+  }
+
+  for (const pt of rawPath) {
+    const px = pt.lng + 180;
+    const py = 90 - pt.lat;
+    if (px < minX) minX = px;
+    if (px > maxX) maxX = px;
+    if (py < minY) minY = py;
+    if (py > maxY) maxY = py;
+    if (px <= 6) hasLeft = true;
+    if (px >= 354) hasRight = true;
+  }
+
+  let bbox = { x: 0, y: 0, w: 360, h: 180 };
+  if (!(hasLeft && hasRight) && maxX > minX && maxY > minY) {
+    const pad = 16;
+    let w = Math.max(110, maxX - minX + pad * 2);
+    let h = Math.max(55, maxY - minY + pad * 2);
+    if (w / h > 2) h = w / 2;
+    else w = h * 2;
+    if (w >= 355 || h >= 178) {
+      bbox = { x: 0, y: 0, w: 360, h: 180 };
+    } else {
+      const cx = (minX + maxX) / 2;
+      const cy = (minY + maxY) / 2;
+      const bx = Math.max(0, Math.min(360 - w, cx - w / 2));
+      const by = Math.max(0, Math.min(180 - h, cy - h / 2));
+      bbox = { x: Number(bx.toFixed(1)), y: Number(by.toFixed(1)), w: Number(w.toFixed(1)), h: Number(h.toFixed(1)) };
+    }
+  }
+
+  const peakLat = Number.isFinite(knownLat) ? knownLat : bestLat;
+  const peakLng = Number.isFinite(knownLng) ? knownLng : bestLng;
+
+  const result = {
+    gridW,
+    gridH,
+    maxObs,
+    centralPathSegments,
+    pathSamples,
+    centralBegin,
+    centralEnd,
+    globalBegin: globalBegin || centralBegin || new Date(peakMs - 2 * 3600000),
+    globalEnd: globalEnd || centralEnd || new Date(peakMs + 2 * 3600000),
+    peakLat,
+    peakLng,
+    peakObscurationPct: Math.round(bestObs * 100),
+    bbox,
+  };
+
+  solarMapCache.set(key, result);
+  return result;
+}
 
 export function getMoonDistanceKm(date) {
   const vec = Astronomy.GeoVector(Astronomy.Body.Moon, date, true);
@@ -376,11 +629,20 @@ export function computeAstronomyEvents(lat, lng, fromDate = new Date(), timeZone
       visibleLocally = false;
     }
 
-    const latG = typeof solarCursor.latitude === 'number' ? solarCursor.latitude : 0;
-    const lngG = typeof solarCursor.longitude === 'number' ? solarCursor.longitude : 0;
     const kindG = String(solarCursor.kind || '').toLowerCase();
-    const rawObs =
+    let latG = typeof solarCursor.latitude === 'number' ? solarCursor.latitude : null;
+    let lngG = typeof solarCursor.longitude === 'number' ? solarCursor.longitude : null;
+    let rawObs =
       typeof solarCursor.obscuration === 'number' ? Math.round(solarCursor.obscuration * 100) : null;
+
+    if (latG == null || lngG == null) {
+      const fallbackMap = computeSolarEclipseMapData(peakDate, kindG, null, null);
+      latG = fallbackMap.peakLat;
+      lngG = fallbackMap.peakLng;
+      if (rawObs == null && fallbackMap.peakObscurationPct > 0) {
+        rawObs = fallbackMap.peakObscurationPct;
+      }
+    }
 
     globalSolarEclipses.push({
       kind: kindG,
