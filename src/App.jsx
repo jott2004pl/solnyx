@@ -62,6 +62,7 @@ import DayLengthPanel from './components/DayLengthPanel';
 import MiniMap from './components/MiniMap';
 import OptionSheet from './components/OptionSheet';
 import SolnyxIcon from './components/SolnyxIcon';
+import IosInstallBanner from './components/IosInstallBanner';
 import EclipsesPanel, { LunarEventVisualSvg, SolarEclipseSvg } from './components/EclipsesPanel';
 import { getEventsNearSelectedDate, formatKm } from './services/eclipsesEngine';
 
@@ -375,6 +376,8 @@ function AppContent({ settings, setSettings }) {
           </button>
         </div>
       </header>
+
+      <IosInstallBanner />
 
       {error && <div className="error-banner">{error}</div>}
 

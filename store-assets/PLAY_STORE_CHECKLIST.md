@@ -12,10 +12,13 @@ Ten przewodnik przeprowadzi Cię krok po kroku przez **Testy wewnętrzne** / **T
 - **Klucz podpisujący (POZA repozytorium Git!):** `C:\Users\jaros\.gemini\antigravity\scratch\solnyx-keys\solnyx-upload.jks`
   > **WAŻNE:** Zrób kopię zapasową folderu `solnyx-keys` w bezpiecznym miejscu (np. menedżer haseł / zaszyfrowany pendrive). Bez tego klucza nie będziesz mógł publikować aktualizacji (chyba że zresetujesz klucz przesyłania przez support Google Play App Signing).
 
-## 2. Opublikowanie Polityki prywatności (darmowe)
+## 2. Opublikowanie Polityki prywatności i wersji iPhone PWA (darmowe)
 1. Wrzuć projekt na GitHuba (`https://github.com/jott2004pl/solnyx`).
 2. W repozytorium wejdź w **Settings → Pages → Build and deployment**: wybierz branch `main` i folder `/docs` → **Save**.
-3. Po 1–2 minutach otrzymasz publiczny adres: `https://jott2004pl.github.io/solnyx/privacy-policy.html` (przy założeniu nazwy repozytorium `solnyx`).
+3. Po 1–2 minutach otrzymasz dwa publiczne adresy (przy założeniu nazwy repozytorium `solnyx`):
+   - **Polityka prywatności (do Google Play Console):** `https://jott2004pl.github.io/solnyx/privacy-policy.html`
+   - **Wersja iPhone PWA (Safari → Udostępnij → Do ekranu początkowego):** `https://jott2004pl.github.io/solnyx/`
+4. Po późniejszych zmianach w aplikacji uruchamiaj `npm run build:pages`, aby odświeżyć folder `docs/` (z zachowaniem `privacy-policy.html`).
 
 ## 3. Utworzenie aplikacji w Google Play Console
 1. Zarejestruj konto **Google Play Developer** (jednorazowa opłata \$25 USD + weryfikacja tożsamości).

@@ -1729,6 +1729,61 @@ body {
   transform: translateX(20px);
 }
 
+.ios-install-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 10px 11px;
+  border-radius: 14px;
+  background: var(--card);
+  border: 1px solid rgba(56, 189, 248, 0.36);
+  box-shadow: var(--shadow);
+}
+
+.ios-install-icon {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.ios-install-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.ios-install-title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.25;
+}
+
+.ios-install-body {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+  margin-top: 2px;
+}
+
+.ios-install-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  border: 1px solid var(--card-border);
+  background: var(--card-soft);
+  color: var(--text-muted);
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
 .bottom-nav {
   position: fixed;
   left: 0;
