@@ -22,6 +22,7 @@ import {
   Sunrise,
   Sunset,
   Sparkles,
+  Coffee,
 } from 'lucide-react';
 
 import {
@@ -63,6 +64,8 @@ import MiniMap from './components/MiniMap';
 import OptionSheet from './components/OptionSheet';
 import SolnyxIcon from './components/SolnyxIcon';
 import IosInstallBanner from './components/IosInstallBanner';
+import { SupportLinksList, SupportModal } from './components/SupportSheet';
+import { shouldShowSupportLinks } from './config/support';
 import EclipsesPanel, { LunarEventVisualSvg, SolarEclipseSvg } from './components/EclipsesPanel';
 import { getEventsNearSelectedDate, formatKm } from './services/eclipsesEngine';
 
@@ -131,8 +134,10 @@ function AppContent({ settings, setSettings }) {
   const [notifStatus, setNotifStatus] = useState('');
 
   const [nowMinutes, setNowMinutes] = useState(() => getMinutesInZone(new Date().toISOString(), undefined) ?? 0);
+  const [supportOpen, setSupportOpen] = useState(false);
   const dateInputRef = useRef(null);
   const prevLangRef = useRef(lang);
+  const showSupport = shouldShowSupportLinks();
 
   const todayISO = useMemo(() => toISODate(new Date()), []);
   const isToday = selectedDate === todayISO;
@@ -361,6 +366,16 @@ function AppContent({ settings, setSettings }) {
           </div>
         </div>
         <div className="header-actions">
+          {showSupport && (
+            <button
+              className="icon-btn support-btn"
+              onClick={() => setSupportOpen(true)}
+              title={t('support.buttonAria')}
+              aria-label={t('support.buttonAria')}
+            >
+              <Coffee size={16} />
+            </button>
+          )}
           <button
             className={`icon-btn ${isFavorite ? 'active' : ''}`}
             onClick={toggleFavorite}
@@ -936,6 +951,22 @@ function AppContent({ settings, setSettings }) {
             )}
           </div>
 
+          {showSupport && (
+            <div className="card">
+              <div className="card-title">
+                <span className="card-title-left">
+                  <Coffee size={16} color="var(--sun-bright)" />
+                  {t('support.title')}
+                </span>
+              </div>
+              <div className="muted" style={{ fontSize: '0.78rem', marginBottom: 10, lineHeight: 1.45 }}>
+                {t('support.subtitle')}
+              </div>
+              <SupportLinksList />
+              <div className="support-note">{t('support.note')}</div>
+            </div>
+          )}
+
           <div className="card">
             <div className="card-title">
               <span className="card-title-left">{t('settings.sourcesTitle')}</span>
@@ -951,6 +982,8 @@ function AppContent({ settings, setSettings }) {
           </div>
         </>
       )}
+
+      <SupportModal open={supportOpen} onClose={() => setSupportOpen(false)} />
 
       <nav className="bottom-nav">
         <button className={`nav-item ${activeTab === 'today' ? 'active' : ''}`} onClick={() => setActiveTab('today')}>

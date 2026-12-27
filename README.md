@@ -96,5 +96,12 @@ The debug APK is generated at `android/app/build/outputs/apk/debug/app-debug.apk
 
 ---
 
+## Wesprzyj twórcę / Support the Creator
+Solnyx jest w 100% darmowy, bez reklam i bez kont. Jeśli aplikacja Ci się przydaje i chcesz wesprzeć jej rozwój:
+- **Polska (BLIK · Apple Pay · Karta):** [BuyCoffee.to — buycoffee.to/jott2004](https://buycoffee.to/jott2004)
+- **International (PayPal · Card · 0% fee):** [Ko-fi — ko-fi.com/jott2004](https://ko-fi.com/jott2004)
+
+---
+
 ## Privacy Policy
 [https://jott2004pl.github.io/solnyx/privacy-policy.html](https://jott2004pl.github.io/solnyx/privacy-policy.html)
