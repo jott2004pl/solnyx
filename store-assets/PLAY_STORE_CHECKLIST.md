@@ -7,6 +7,7 @@ Ten przewodnik przeprowadzi Cię krok po kroku przez **Testy wewnętrzne** / **T
 - **APK podpisany dla znajomych (opcjonalnie poza sklepem):** `android/app/build/outputs/apk/release/app-release.apk`
 - **Ikona Sklepu Play (512×512 PNG, bez przezroczystości):** `store-assets/solnyx-icon-512.png`
 - **Grafika główna (1024×500 PNG):** `store-assets/solnyx-feature-1024x500.png`
+- **10 zrzutów ekranu z telefonu (1080×2340 PNG):** `store-assets/screenshots/` *(Google Play przyjmuje maks. 8 na telefon — wybierz swoje ulubione 8)*
 - **Polityka prywatności (PL + EN):** `docs/privacy-policy.html` *(uzupełnij swój adres e-mail przed publikacją!)*
 - **Klucz podpisujący (POZA repozytorium Git!):** `C:\Users\jaros\.gemini\antigravity\scratch\solnyx-keys\solnyx-upload.jks`
   > **WAŻNE:** Zrób kopię zapasową folderu `solnyx-keys` w bezpiecznym miejscu (np. menedżer haseł / zaszyfrowany pendrive). Bez tego klucza nie będziesz mógł publikować aktualizacji (chyba że zresetujesz klucz przesyłania przez support Google Play App Signing).
@@ -45,4 +46,5 @@ Ten przewodnik przeprowadzi Cię krok po kroku przez **Testy wewnętrzne** / **T
 ## 6. Karta sklepu (grafiki)
 - Wgraj `store-assets/solnyx-icon-512.png` (ikona 512×512).
 - Wgraj `store-assets/solnyx-feature-1024x500.png` (grafika główna 1024×500).
-- Dodaj minimum **2 zrzuty ekranu z telefonu** (np. *Dziś* z Przekrojem horyzontu / Radarem nieba, *Oś czasu 24h*, *Długość dnia*, *Zaćmienia i specjalne*).
+- Wgraj od **2 do 8** zrzutów ekranu z folderu `store-assets/screenshots/` (1080×2340 PNG, proporcje 9:19.5 — przygotowano 10 propozycji, żebyś mógł wybrać ulubione 8; Google Play pozwala maksymalnie na **8 zrzutów telefonicznych**).
+  - Polecany zestaw 8: `01-dzis-horyzont.png`, `02-dzis-radar-nieba.png`, `03-dzis-os-czasu-dlugosc-dnia.png`, `04-dzis-dni-przed-i-po.png`, `06-zjawiska-zacmienia-ksiezyca.png`, `07-zjawiska-zacmienia-slonca.png`, `08-mapa-i-ulubione.png`, `09-opcje-wybor-jezyka.png` (dodatkowo masz w zapasie `05-zjawiska-dzisiejsze.png` i `10-zjawiska-ksiezyc-pogoda.png`).
