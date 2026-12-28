@@ -389,12 +389,37 @@ body {
   border-color: rgba(56, 189, 248, 0.35);
 }
 
-.date-input {
+.date-picker-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+}
+
+.date-input-overlay {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   opacity: 0;
-  pointer-events: none;
-  width: 0;
-  height: 0;
+  cursor: pointer;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  font-size: 16px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.date-input-overlay::-webkit-calendar-picker-indicator {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
 }
 
 .hero-location {

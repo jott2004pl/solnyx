@@ -413,20 +413,18 @@ function AppContent({ settings, setSettings }) {
               >
                 {t('common.today')}
               </button>
-              <button
-                className="pill-btn"
-                onClick={() => dateInputRef.current?.showPicker?.() || dateInputRef.current?.click()}
-              >
+              <label className="pill-btn date-picker-pill">
                 <Calendar size={11} style={{ verticalAlign: -1, marginRight: 3 }} />
-                {t('common.calendar')}
-              </button>
-              <input
-                ref={dateInputRef}
-                type="date"
-                className="date-input"
-                value={selectedDate}
-                onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
-              />
+                <span>{t('common.calendar')}</span>
+                <input
+                  ref={dateInputRef}
+                  type="date"
+                  className="date-input-overlay"
+                  value={selectedDate}
+                  aria-label={t('common.calendar')}
+                  onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
+                />
+              </label>
             </div>
           </div>
           <button className="icon-btn" onClick={() => setSelectedDate((d) => addDays(d, 1))} title={t('common.nextDay')}>

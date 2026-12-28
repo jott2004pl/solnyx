@@ -1,4 +1,4 @@
-const CACHE_NAME = 'solnyx-pwa-20261227201602';
+const CACHE_NAME = 'solnyx-pwa-20261228205156';
 const PRECACHE_URLS = [
   './',
   './index.html',
